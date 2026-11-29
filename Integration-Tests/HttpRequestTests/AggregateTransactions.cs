@@ -13,7 +13,6 @@ namespace Integration_Tests.HttpRequestTests
 {
     public class AggregateTransactions
     {
-
         [SetUp]
         public void Setup()
         {
