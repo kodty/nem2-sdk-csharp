@@ -3,9 +3,9 @@ using io.nem2.sdk.Model.Accounts;
 
 namespace io.nem2.sdk.Model.Transactions
 {
-    public class SecretProofTransaction : TransactionExtension
+    public class SecretProofTransaction : TransactionFields
     {
-        internal override void Extend(DataSerializer serializer)
+        internal override void SerializeTransactionExtension(DataSerializer serializer)
         {
             serializer.SerializeProperty(Recipient);
             serializer.SerializeProperty(Secret);
@@ -16,7 +16,7 @@ namespace io.nem2.sdk.Model.Transactions
 
         public SecretProofTransaction(string recipient, string secret, HashType.Types hashAlgo, string proof)
         {
-            Secret = secret.FromHex();
+			Secret = secret.FromHex();
             HashAlgo = hashAlgo.GetHashTypeValue();
             Proof = proof.FromHex();
             ProofSize = (ushort)Proof.Length;
@@ -35,9 +35,9 @@ namespace io.nem2.sdk.Model.Transactions
 
         public byte[] Proof { get; set; }
 
-        internal override int AddSize() 
+        internal override uint AddExtensionSize() 
         {
-            return Proof.Length + 59;
+            return (uint)Proof.Length + 59;
         }
 
         internal override byte SetVersion()

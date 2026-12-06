@@ -5,7 +5,7 @@ using System.Diagnostics;
 
 namespace io.nem2.sdk.Model.Transactions
 {
-    public class AggregatePayload : TransactionExtension
+    public class AggregatePayload : TransactionFields
     {
         public byte[] TransactionsHash { get; set; }
 
@@ -71,7 +71,7 @@ namespace io.nem2.sdk.Model.Transactions
             return embeddedTransactionHashes[0];
         }
 
-        internal override void Extend(DataSerializer serializer)
+        internal override void SerializeTransactionExtension(DataSerializer serializer)
         {
             serializer.SerializeProperty(TransactionsHash);
             serializer.SerializeProperty(PayloadSize);
@@ -88,9 +88,9 @@ namespace io.nem2.sdk.Model.Transactions
             }
         }
 
-        internal override int AddSize()
+        internal override uint AddExtensionSize()
         {
-            return 32 + 4 + 4 + (int)PayloadSize;
+            return (uint)(32 + 4 + 4 + (int)PayloadSize);
         }
 
         internal override byte SetVersion()

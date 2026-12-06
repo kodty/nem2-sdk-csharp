@@ -5,7 +5,7 @@ namespace io.nem2.sdk.Model.Transactions
 {
     public class MosaicMetadataTransaction : AccountMetadataTransaction
     {
-        internal override void Extend(DataSerializer serializer)
+        internal override void SerializeTransactionExtension(DataSerializer serializer)
         {
             serializer.SerializeProperty(base.TargetAddress);
             serializer.SerializeProperty(base.ScopedMetadataKey);
@@ -23,9 +23,9 @@ namespace io.nem2.sdk.Model.Transactions
 
         public byte[] TargetMosaicId { get; set; }
 
-        internal override int AddSize()
+        internal override uint AddExtensionSize()
         {
-            return 44 + Value.Length;
+            return (uint)(44 + Value.Length);
         }
 
         internal override byte SetVersion()

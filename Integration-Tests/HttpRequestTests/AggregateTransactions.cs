@@ -48,9 +48,9 @@ namespace Integration_Tests.HttpRequestTests
 
             Assert.True(transaction.Deadline == 119511733869);
             Assert.True(transaction.MaxFee == 32800);
-            Assert.True(pMosaicMeta.Version == 1);
-            Assert.True(pMosaicMeta.Network == 152);
-            Assert.True(pMosaicMeta.Type.GetRawValue() == TransactionTypes.Types.MOSAIC_METADATA);
+            Assert.True(pMosaicMeta.TransactionExtension.Version == 1);
+            Assert.True(pMosaicMeta.TransactionExtension.Network == 152);
+            Assert.True(pMosaicMeta.TransactionExtension.Type.GetRawValue() == TransactionTypes.Types.MOSAIC_METADATA);
             Assert.True(pMosaicMeta.TransactionExtension.TargetAddress.ToHex() == "981D7BA03EAD345251DE0BBDF14512B5C4478DB83A99F4DD");
             Assert.True(pMosaicMeta.TransactionExtension.TargetMosaicId.ToHex() == "7FCA347ED173375B");
             Assert.True(pMosaicMeta.TransactionExtension.ScopedMetadataKey.ToHex() == "6176617461720000");
@@ -59,11 +59,11 @@ namespace Integration_Tests.HttpRequestTests
             Assert.True(pMosaicMeta.TransactionExtension.ValueSizeDelta == mosaicMeta.ValueSizeDelta);
 
             // set signer of embedded tx
-            pMosaicMeta.Signer = mosaicMeta.SignerPublicKey.FromHex();
+            pMosaicMeta.TransactionExtension.Signer = mosaicMeta.SignerPublicKey.FromHex();
 
             var embeddedPayload = pMosaicMeta.Prepare();
 
-            var componentHash = Transaction.HashTransaction(pMosaicMeta.Signer.Concat(embeddedPayload.PayloadSigned).ToArray());
+            var componentHash = Transaction.HashTransaction(pMosaicMeta.TransactionExtension.Signer.Concat(embeddedPayload.PayloadSigned).ToArray());
 
             Debug.WriteLine(componentHash.ToHex());
 
@@ -76,14 +76,14 @@ namespace Integration_Tests.HttpRequestTests
                 new Deadline(NetworkType.Types.TEST_NET, 0)
                 );
 
-            tx.Deadline = transaction.Deadline;
-            tx.Fee = transaction.MaxFee;
-            tx.Signature = transaction.Signature.FromHex();
-            tx.Signer = transaction.SignerPublicKey.FromHex();
+            tx.TransactionFields.Deadline = transaction.Deadline;
+            tx.TransactionFields.Fee = transaction.MaxFee;
+            tx.TransactionFields.Signature = transaction.Signature.FromHex();
+            tx.TransactionFields.Signer = transaction.SignerPublicKey.FromHex();
          
-            Assert.True(tx.Version == 3);
-            Assert.True(tx.Network == 152);
-            Assert.True(tx.Type.GetRawValue() == TransactionTypes.Types.AGGREGATE_COMPLETE);
+            Assert.True(tx.TransactionFields.Version == 3);
+            Assert.True(tx.TransactionFields.Network == 152);
+            Assert.True(tx.TransactionFields.Type.GetRawValue() == TransactionTypes.Types.AGGREGATE_COMPLETE);
 
 
             var preparedTransaction = tx.Prepare();
@@ -116,9 +116,9 @@ namespace Integration_Tests.HttpRequestTests
                 new Deadline(NetworkType.Types.MAIN_NET, 0)
                 );
 
-            tx.Deadline = 170879695142; 
-            tx.Signature = transaction.Signature.FromHex();
-            tx.Signer = transaction.SignerPublicKey.FromHex();
+            tx.TransactionFields.Deadline = 170879695142; 
+            tx.TransactionFields.Signature = transaction.Signature.FromHex();
+            tx.TransactionFields.Signer = transaction.SignerPublicKey.FromHex();
 
             var payload = tx.Prepare();
 

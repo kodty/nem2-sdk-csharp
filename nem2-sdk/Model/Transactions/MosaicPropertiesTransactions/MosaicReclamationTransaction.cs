@@ -3,9 +3,9 @@ using io.nem2.sdk.Model.Accounts;
 
 namespace io.nem2.sdk.Model.Transactions
 {
-    public class MosaicReclamationTransaction : TransactionExtension
+    public class MosaicReclamationTransaction : TransactionFields
     {
-        internal override void Extend(DataSerializer serializer)
+		internal override void SerializeTransactionExtension(DataSerializer serializer)
         {
             serializer.SerializeProperty(DebtorImposed);
             serializer.SerializeProperty(MosaicId);
@@ -14,7 +14,7 @@ namespace io.nem2.sdk.Model.Transactions
 
         public MosaicReclamationTransaction(Address debtorImposed, ulong mosaicId, ulong amount)
         {
-            DebtorImposed = Address.DecodeAddress(debtorImposed.Plain);
+			DebtorImposed = Address.DecodeAddress(debtorImposed.Plain);
             MosaicId = mosaicId;
             Amount = amount;          
         }
@@ -25,7 +25,7 @@ namespace io.nem2.sdk.Model.Transactions
 
         public ulong Amount { get; set; }
 
-        internal override int AddSize()
+        internal override uint AddExtensionSize()
         {
             return 40;
         }

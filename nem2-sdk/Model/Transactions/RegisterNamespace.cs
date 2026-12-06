@@ -6,9 +6,9 @@ using System.Text;
 
 namespace io.nem2.sdk.Model.Transactions
 {
-    public class RegisterNamespace : TransactionExtension
+    public class RegisterNamespace : TransactionFields
     {
-        internal override void Extend(DataSerializer serializer)
+        internal override void SerializeTransactionExtension(DataSerializer serializer)
         {
             if (RegistrationType == 0x00)
                 serializer.SerializeProperty(Duration);
@@ -24,7 +24,7 @@ namespace io.nem2.sdk.Model.Transactions
 
         public RegisterNamespace(ulong duration, ulong parentId, ulong id, NamespaceTypes.Types type, string name) 
         {
-            Duration = duration;
+			Duration = duration;
             ParentId = parentId;
             Id = id;
             RegistrationType = type.GetValue();
@@ -44,9 +44,9 @@ namespace io.nem2.sdk.Model.Transactions
 
         public byte[] Name { get; internal set; }
 
-        internal override int AddSize()
+        internal override uint AddExtensionSize()
         {
-            return 18 + Name.Length;
+            return (uint)(18 + Name.Length);
         }
 
         internal override byte SetVersion()

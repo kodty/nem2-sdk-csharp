@@ -90,7 +90,7 @@ namespace Unit_Tests.Model.Transactions.Verified
                );
 
             transfer2.SetSigner(keys2.PublicKeyString);
-
+            Debug.WriteLine(transfer2.Prepare().Payload.ToHex());
             // create payload
             var payload = new AggregatePayload([transfer], true);
 
@@ -138,7 +138,7 @@ namespace Unit_Tests.Model.Transactions.Verified
                 );
 
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 117756998097;
+            transfer.TransactionFields.Deadline = 117756998097;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
 
@@ -173,7 +173,7 @@ namespace Unit_Tests.Model.Transactions.Verified
                );
 
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 118252829489;
+            transfer.TransactionFields.Deadline = 118252829489;
 
             var transferResult = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
 
@@ -190,7 +190,7 @@ namespace Unit_Tests.Model.Transactions.Verified
                 Deadline.AddHours(1));
 
             hashlock.SetSigner(keys.PublicKeyString);
-            hashlock.Deadline = 118252829538;
+            hashlock.TransactionFields.Deadline = 118252829538;
 
             var hashlockResult = keys.SignTransaction(hashlock, HttpSetUp.genHash.FromHex()).Prepare();
 
@@ -232,7 +232,7 @@ namespace Unit_Tests.Model.Transactions.Verified
 
             //aggregateBonded.Cosign([keys2]);
 
-            //transfer.Deadline = DataConverter.ConvertFrom((ulong)117756998097);
+            //transfer.TransactionExtension.Deadline = DataConverter.ConvertFrom((ulong)117756998097);
 
             var result = keys.SignTransaction(aggregateBonded, HttpSetUp.genHash.FromHex());
 
@@ -265,7 +265,7 @@ namespace Unit_Tests.Model.Transactions.Verified
                     1000000);
 
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 118101078075;
+            transfer.TransactionFields.Deadline = 118101078075;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
 
@@ -289,7 +289,7 @@ namespace Unit_Tests.Model.Transactions.Verified
                     100000);
 
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 118099407728;
+            transfer.TransactionFields.Deadline = 118099407728;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
             Assert.That(result.Hash == "B4152F1E00335518CD370022252816DEAF61BEFEC7B4A8763D9D0E3BD863114C");
@@ -313,10 +313,11 @@ namespace Unit_Tests.Model.Transactions.Verified
                     100000);
 
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 118099685418;
+            transfer.TransactionFields.Deadline = 118099685418;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
-
+            Debug.WriteLine(result.Payload.ToHex());
+            Debug.WriteLine("9A000000000000000C0FE784CCB6AA273F2C7FB12C9256977391F35AA9C1FFCAB4D558306A1F84AA924A563EB296EDAE2CC475CF91DBBF24BF7DC36A062DA06F2E698F4743F4AB0CF8D6857FBE59B1E30C6EF73C208E3082AB0102352C8B67175E24B83D371DF3F70000000001984E41A0860100000000002A304A7F1B00000086E4FDE34B139F8FEC0566A626196BDC010861657465726E6165");
             Assert.That(result.Payload.ToHex(), Is.EqualTo("9A000000000000000C0FE784CCB6AA273F2C7FB12C9256977391F35AA9C1FFCAB4D558306A1F84AA924A563EB296EDAE2CC475CF91DBBF24BF7DC36A062DA06F2E698F4743F4AB0CF8D6857FBE59B1E30C6EF73C208E3082AB0102352C8B67175E24B83D371DF3F70000000001984E41A0860100000000002A304A7F1B00000086E4FDE34B139F8FEC0566A626196BDC010861657465726E6165"));
         }
 
@@ -340,7 +341,7 @@ namespace Unit_Tests.Model.Transactions.Verified
                    1000000);
 
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 118099831562;
+            transfer.TransactionFields.Deadline = 118099831562;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
 
@@ -364,7 +365,7 @@ namespace Unit_Tests.Model.Transactions.Verified
                     1000000);
 
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 118101233052;
+            transfer.TransactionFields.Deadline = 118101233052;
         
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
 
@@ -389,7 +390,7 @@ namespace Unit_Tests.Model.Transactions.Verified
                     1000000);      
             
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 118250895120;
+            transfer.TransactionFields.Deadline = 118250895120;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
 
@@ -413,7 +414,7 @@ namespace Unit_Tests.Model.Transactions.Verified
                 );
 
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 117986581510;
+            transfer.TransactionFields.Deadline = 117986581510;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
 
@@ -435,7 +436,7 @@ namespace Unit_Tests.Model.Transactions.Verified
                 );
 
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 117994138799;
+            transfer.TransactionFields.Deadline = 117994138799;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
 
@@ -456,10 +457,10 @@ namespace Unit_Tests.Model.Transactions.Verified
                 );
 
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 117996356712;
+            transfer.TransactionFields.Deadline = 117996356712;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
-
+            
             Assert.That(result.Payload.ToHex(), Is.EqualTo("A100000000000000AE45DAAB6E538FF628B9E2F5B3DB7041B01FDC62ABFBD836E8826348CE8082D82AB971554A8D805AC2402DCB199C77BE31CCF4A36DD0915F787E64869FAB9604F8D6857FBE59B1E30C6EF73C208E3082AB0102352C8B67175E24B83D371DF3F70000000001984C4140420F0000000000688421791B000000F885063A6A798EE7BF34CEEE1E6FE17377E15E54590C90FE783F99690226C03301"));
         }
 
@@ -477,7 +478,7 @@ namespace Unit_Tests.Model.Transactions.Verified
                 );
            
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 118001735974;
+            transfer.TransactionFields.Deadline = 118001735974;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
 
@@ -498,7 +499,7 @@ namespace Unit_Tests.Model.Transactions.Verified
                 );
 
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 118001919791;
+            transfer.TransactionFields.Deadline = 118001919791;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
 
@@ -520,7 +521,7 @@ namespace Unit_Tests.Model.Transactions.Verified
                 );
           
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 118006993952;
+            transfer.TransactionFields.Deadline = 118006993952;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
 

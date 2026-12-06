@@ -4,9 +4,9 @@ using io.nem2.sdk.Model.Accounts;
 namespace io.nem2.sdk.Model.Transactions.AccountRestrictions
 {
     //AccountMosaic, AccountAddress, AccountOperation
-    public class AccountRestrictionsTransaction : TransactionExtension
+    public class AccountRestrictionsTransaction : TransactionFields
     {
-        internal override void Extend(DataSerializer serializer)
+		internal override void SerializeTransactionExtension(DataSerializer serializer)
         {
             serializer.SerializeProperty(RestrictionFlags);
             serializer.SerializeProperty(RestrictionsAdditionsCount);
@@ -71,9 +71,9 @@ namespace io.nem2.sdk.Model.Transactions.AccountRestrictions
             return bitValues;
         }
 
-        internal override int AddSize()
+        internal override uint AddExtensionSize()
         {
-            return (8 + _RestrictionAdditions.Length + _RestrictionDeletions.Length);
+            return (uint)(8 + _RestrictionAdditions.Length + _RestrictionDeletions.Length);
         }
 
         internal override byte SetVersion()

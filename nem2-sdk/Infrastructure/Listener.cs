@@ -176,12 +176,12 @@ namespace Coppery
         {
             var isReceptor = false;
 
-            if (transaction.Type == TransactionTypes.Types.TRANSFER.GetValue())
+            if (((TransactionFields)transaction.TransactionExtension).Type == TransactionTypes.Types.TRANSFER.GetValue())
             {
                 isReceptor = Address.EncodeAddress(((TransferTransaction_V1)((SimpleTransaction)transaction).TransactionExtension).Recipient) == address.Plain;
             }
 
-            return Address.CreateFromPublicKey(transaction.Signer.ToHex(), address.NetworkByte).Plain == address.Plain || isReceptor;
+            return Address.CreateFromPublicKey(transaction.TransactionExtension.Signer.ToHex(), address.NetworkByte).Plain == address.Plain || isReceptor;
         }
 
         public void Close()

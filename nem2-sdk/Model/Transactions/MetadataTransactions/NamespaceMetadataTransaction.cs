@@ -5,7 +5,7 @@ namespace io.nem2.sdk.Model.Transactions
 {
     public class NamespaceMetadataTransaction : AccountMetadataTransaction
     {
-        internal override void Extend(DataSerializer serializer)
+        internal override void SerializeTransactionExtension(DataSerializer serializer)
         {
             serializer.SerializeProperty(TargetAddress);
             serializer.SerializeProperty(ScopedMetadataKey);
@@ -27,9 +27,9 @@ namespace io.nem2.sdk.Model.Transactions
 
         public byte[] TargetNamespaceId { get; set; }
 
-        internal override int AddSize()
+        internal override uint AddExtensionSize()
         {
-            return TargetAddress.Length + ScopedMetadataKey.Length + TargetNamespaceId.Length + 4 + Value.Length;
+            return (uint)(TargetAddress.Length + ScopedMetadataKey.Length + TargetNamespaceId.Length + 4 + Value.Length);
         }
 
         internal override byte SetVersion()

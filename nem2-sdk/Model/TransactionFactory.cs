@@ -2,6 +2,7 @@
 using io.nem2.sdk.Model.Articles;
 using io.nem2.sdk.Model.Transactions;
 using io.nem2.sdk.Model.Transactions.AccountRestrictions;
+using System.Transactions;
 
 namespace io.nem2.sdk.Model
 {
@@ -33,13 +34,13 @@ namespace io.nem2.sdk.Model
             Port = port;
         }
 
-        public SimpleTransaction<T> CreateTransaction<T>(T transaction, ulong fee) where T : TransactionExtension
+        public SimpleTransaction<T> CreateTransaction<T>(T transaction, ulong fee) where T : TransactionFields
         {
-            return new SimpleTransaction<T>(transaction, NetworkType, fee, Deadline.AddHours(1, NetworkType))
-            {
-                Signer = null,
-                Network = NetworkType.GetNetworkByte()
-            };
+            transaction.Network = NetworkType.GetNetworkByte();
+            transaction.Fee = fee;
+            transaction.Deadline = Deadline.AddHours(1, NetworkType).Ticks;
+
+            return new SimpleTransaction<T>(transaction);
         }
 
         public SimpleTransaction<TransferTransaction_V1> CreateTransferTransaction(Address address, IMessage messege, Mosaic mosaic, ulong fee)

@@ -2,9 +2,9 @@
 
 namespace io.nem2.sdk.Model.Transactions
 {
-    public class LockFundsTransaction : TransactionExtension
+    public class LockFundsTransaction : TransactionFields
     {
-        internal override void Extend(DataSerializer serializer)
+		internal override void SerializeTransactionExtension(DataSerializer serializer)
         {
             serializer.SerializeProperty(Mosaic);
             serializer.SerializeProperty(Amount);
@@ -15,7 +15,7 @@ namespace io.nem2.sdk.Model.Transactions
 
         public LockFundsTransaction(string mosaic, ulong amount, ulong duration, string transactionHash)
         {
-            Mosaic = mosaic.FromHex().Reverse().ToArray();
+			Mosaic = mosaic.FromHex().Reverse().ToArray();
             Amount = amount;
             Duration = duration;
             TransactionHash = transactionHash.FromHex();
@@ -29,9 +29,9 @@ namespace io.nem2.sdk.Model.Transactions
 
         public byte[] TransactionHash { get; set; }
 
-        internal override int AddSize()
+        internal override uint AddExtensionSize()
         {
-            return 48 + Mosaic.Length;
+            return (uint)(48 + Mosaic.Length);
         }
 
         internal override byte SetVersion()

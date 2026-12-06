@@ -5,9 +5,9 @@ using io.nem2.sdk.Model.Transactions;
 
 namespace io.nem2.sdk.Model.Transactions
 {   
-    public class MosaicSupplyChangeTransaction : TransactionExtension
+    public class MosaicSupplyChangeTransaction : TransactionFields
     {
-        internal override void Extend(DataSerializer serializer)
+		internal override void SerializeTransactionExtension(DataSerializer serializer)
         {
             serializer.SerializeProperty(MosaicId);
             serializer.SerializeProperty(Delta);
@@ -16,7 +16,7 @@ namespace io.nem2.sdk.Model.Transactions
 
         public MosaicSupplyChangeTransaction(ulong delta, ulong mosaicId, MosaicSupplyType.Type supplyType)
         {
-            MosaicId = mosaicId;
+			MosaicId = mosaicId;
             Delta = delta;
             SupplyType = supplyType.GetValue();
         }
@@ -27,7 +27,7 @@ namespace io.nem2.sdk.Model.Transactions
 
         public byte SupplyType { get; set; }
 
-        internal override int AddSize()
+        internal override uint AddExtensionSize()
         {
             return 17;
         }

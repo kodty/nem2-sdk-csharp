@@ -4,12 +4,12 @@ namespace io.nem2.sdk.Model.Transactions
 {
     public class MosaicAliasTransaction : AliasTransaction
     {
-        public MosaicAliasTransaction(ulong mosaicId, ulong namespaceId, byte aliasAction) : base(TransactionTypes.Types.MOSAIC_ALIAS, namespaceId, aliasAction)
+		public MosaicAliasTransaction(ulong mosaicId, ulong namespaceId, byte aliasAction) : base(TransactionTypes.Types.MOSAIC_ALIAS, namespaceId, aliasAction)
         {
             MosaicId = mosaicId;
         }
 
-        internal override void Extend(DataSerializer serializer)
+        internal override void SerializeTransactionExtension(DataSerializer serializer)
         {
             serializer.SerializeProperty(NamespaceId);
             serializer.SerializeProperty(MosaicId);
@@ -18,7 +18,7 @@ namespace io.nem2.sdk.Model.Transactions
 
         public ulong MosaicId { get; set; }
 
-        internal override int AddSize()
+        internal override uint AddExtensionSize()
         {
             return 17;
         }

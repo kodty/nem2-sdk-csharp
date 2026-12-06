@@ -1,9 +1,9 @@
 ﻿namespace io.nem2.sdk.Model.Transactions
 {
-    public abstract class AliasTransaction : TransactionExtension
+    public abstract class AliasTransaction : TransactionFields
     {
         public AliasTransaction(TransactionTypes.Types type, ulong namespaceId, byte aliasAction) 
-        {         
+        {
             NamespaceId = namespaceId;
             AliasAction = aliasAction;
         }

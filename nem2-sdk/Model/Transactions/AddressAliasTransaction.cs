@@ -5,14 +5,14 @@ namespace io.nem2.sdk.Model.Transactions
 {
     public class AddressAliasTransaction : AliasTransaction
     {
-        public AddressAliasTransaction(string address, ulong namespaceId, byte aliasAction) : base(TransactionTypes.Types.ADDRESS_ALIAS, namespaceId, aliasAction)
+		public AddressAliasTransaction(string address, ulong namespaceId, byte aliasAction) : base(TransactionTypes.Types.ADDRESS_ALIAS, namespaceId, aliasAction)
         {
             AddressToAlias = address.IsBase32()
                       ? Address.DecodeAddress(address)
                       : address.FromHex();
         }
 
-        internal override void Extend(DataSerializer serializer)
+        internal override void SerializeTransactionExtension(DataSerializer serializer)
         {
             serializer.SerializeProperty(NamespaceId);
             serializer.SerializeProperty(AddressToAlias);
@@ -21,7 +21,7 @@ namespace io.nem2.sdk.Model.Transactions
 
         public byte[] AddressToAlias { get; set; }
 
-        internal override int AddSize()
+        internal override uint AddExtensionSize()
         {
             return 33;
         }

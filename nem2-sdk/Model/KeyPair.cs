@@ -99,9 +99,9 @@ namespace io.nem2.sdk.Model
             return NaclFast.SignDetachedVerify(msg, signature, PublicKey);
         }
 
-        public SimpleTransaction<T> SignTransaction<T>(SimpleTransaction<T> transaction, byte[] networkGenHash) where T : TransactionExtension
+        public SimpleTransaction<T> SignTransaction<T>(SimpleTransaction<T> transaction, byte[] networkGenHash) where T : TransactionFields
         {
-            if (transaction.Signer.ToHex() == PublicKeyString)
+            if (transaction.TransactionFields.Signer.ToHex() == PublicKeyString)
             {
                 transaction.Prepare();
 
@@ -109,8 +109,8 @@ namespace io.nem2.sdk.Model
 
                 var signature = NaclFast.SignDetached(msg: signBytes, SecretKey);
 
-                transaction.Signature = signature;
-                transaction.Hash = VerifiableTransaction.HashTransaction(transaction.Signature, PublicKey, signBytes).ToHex();
+                transaction.TransactionFields.Signature = signature;
+                transaction.Hash = VerifiableTransaction.HashTransaction(transaction.TransactionFields.Signature, PublicKey, signBytes).ToHex();
 
                 return transaction;
             }
@@ -128,8 +128,8 @@ namespace io.nem2.sdk.Model
                 Signature = signature.ToHex(), 
             };
 
-            transaction.TransactionExtension.Cosignatures.Add(cosig);
-            transaction.Size += 8 + 32 + 64;
+            transaction.TransactionFields.Cosignatures.Add(cosig);
+            transaction.TransactionFields.Size += 8 + 32 + 64;
 
             return transaction;
         }

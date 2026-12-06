@@ -2,9 +2,9 @@
 
 namespace io.nem2.sdk.Model.Transactions
 {
-    public class MultisigAccountModificationTransaction : TransactionExtension
+    public class MultisigAccountModificationTransaction : TransactionFields
     {
-        internal override void Extend(DataSerializer serializer)
+        internal override void SerializeTransactionExtension(DataSerializer serializer)
         {
             serializer.SerializeProperty(MinApprovalDelta);
             serializer.SerializeProperty(MinRemovalDelta);
@@ -33,7 +33,7 @@ namespace io.nem2.sdk.Model.Transactions
             AddressDeletions = addressDeletions;    
         }
 
-        internal override int AddSize()
+        internal override uint AddExtensionSize()
         {
             return 00000000000;
         }

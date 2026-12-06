@@ -3,9 +3,9 @@ using io.nem2.sdk.Model.Accounts;
 
 namespace io.nem2.sdk.Model.Transactions
 {
-    public class AccountMetadataTransaction : TransactionExtension
+    public class AccountMetadataTransaction : TransactionFields
     {
-        internal override void Extend(DataSerializer serializer)
+        internal override void SerializeTransactionExtension(DataSerializer serializer)
         {
             serializer.SerializeProperty(TargetAddress);
             serializer.SerializeProperty(ScopedMetadataKey);
@@ -36,9 +36,9 @@ namespace io.nem2.sdk.Model.Transactions
 
         public byte[] Value { get; set; }
 
-        internal override int AddSize()
+        internal override uint AddExtensionSize()
         {
-            return 36 + Value.Length;
+            return 36 + (uint)Value.Length;
         }
 
         internal override byte SetVersion()

@@ -4,15 +4,14 @@ namespace io.nem2.sdk.Model.Transactions
 {
     public class SubTransaction : Transaction
     {
-        public SubTransaction(TransactionExtension extension, NetworkType.Types networkType) 
-            : base(extension.SetVersion(), networkType.GetNetworkByte(), extension.SetType().GetValue())
+        public SubTransaction(TransactionFields extension, NetworkType.Types networkType) : base(extension)
         {
             TransactionExtension = extension;
-            Size += (uint)TransactionExtension.AddSize();
+            TransactionExtension.Network = networkType.GetNetworkByte();
         }
 
-        internal override void Extend(DataSerializer serializer) => TransactionExtension.Extend(serializer);
+        internal override int SerializeSegments(DataSerializer serializer) => TransactionFields.SerializeFields(serializer, [0, 0, 0]);
 
-        public TransactionExtension TransactionExtension { get; set; }
+        public TransactionFields TransactionExtension { get; set; }
     }
 }

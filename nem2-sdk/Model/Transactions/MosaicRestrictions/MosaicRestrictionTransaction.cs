@@ -3,9 +3,9 @@ using io.nem2.sdk.Model.Accounts;
 
 namespace io.nem2.sdk.Model.Transactions
 {
-    public class MosaicRestrictionTransaction : TransactionExtension
+    public class MosaicRestrictionTransaction : TransactionFields
     {
-        internal override void Extend(DataSerializer serializer)
+		internal override void SerializeTransactionExtension(DataSerializer serializer)
         {
             serializer.SerializeProperty(MosaicId);
             serializer.SerializeProperty(RestrictionKey);
@@ -29,9 +29,9 @@ namespace io.nem2.sdk.Model.Transactions
 
         public byte[] NewRestrictionValue { get; set; }
 
-        internal override int AddSize()
+        internal override uint AddExtensionSize()
         {
-            return MosaicId.Length + RestrictionKey.Length + PreviousRestrictionValue.Length + NewRestrictionValue.Length;
+            return (uint)(MosaicId.Length + RestrictionKey.Length + PreviousRestrictionValue.Length + NewRestrictionValue.Length);
         }
 
         internal override byte SetVersion()
@@ -47,7 +47,7 @@ namespace io.nem2.sdk.Model.Transactions
 
     public class MosaicAddressRestrictionTransaction : MosaicRestrictionTransaction
     {
-        internal override void Extend(DataSerializer serializer)
+        internal override void SerializeTransactionExtension(DataSerializer serializer)
         {
             serializer.SerializeProperty(MosaicId);
             serializer.SerializeProperty(RestrictionKey);
@@ -63,9 +63,9 @@ namespace io.nem2.sdk.Model.Transactions
 
         public byte[] TargetAddress { get; set; }
 
-        internal override int AddSize()
+        internal override uint AddExtensionSize()
         {
-            return MosaicId.Length + RestrictionKey.Length + PreviousRestrictionValue.Length + NewRestrictionValue.Length + TargetAddress.Length;
+            return (uint)(MosaicId.Length + RestrictionKey.Length + PreviousRestrictionValue.Length + NewRestrictionValue.Length + TargetAddress.Length);
         }
 
         internal override byte SetVersion()
@@ -81,7 +81,7 @@ namespace io.nem2.sdk.Model.Transactions
 
     public class MosaicGlobalRestrictionTransaction : MosaicRestrictionTransaction
     {
-        internal override void Extend(DataSerializer serializer)
+        internal override void SerializeTransactionExtension(DataSerializer serializer)
         {
             serializer.SerializeProperty(MosaicId);
             serializer.SerializeProperty(RestrictionKey);
@@ -102,9 +102,9 @@ namespace io.nem2.sdk.Model.Transactions
 
         public byte NewRestrictionType { get; set; }
 
-        internal override int AddSize()
+        internal override uint AddExtensionSize()
         {
-            return MosaicId.Length + RestrictionKey.Length + PreviousRestrictionValue.Length + NewRestrictionValue.Length + 2;
+            return (uint)(MosaicId.Length + RestrictionKey.Length + PreviousRestrictionValue.Length + NewRestrictionValue.Length + 2);
         }
 
         internal override byte SetVersion()

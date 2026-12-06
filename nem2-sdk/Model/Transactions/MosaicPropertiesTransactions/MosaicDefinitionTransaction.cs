@@ -3,9 +3,9 @@ using io.nem2.sdk.Model.Articles;
 
 namespace io.nem2.sdk.Model.Transactions
 {
-    public class MosaicDefinitionTransaction : TransactionExtension
+    public class MosaicDefinitionTransaction : TransactionFields
     {
-        internal override void Extend(DataSerializer serializer)
+		internal override void SerializeTransactionExtension(DataSerializer serializer)
         {
             serializer.SerializeProperty(MosaicId);
             serializer.SerializeProperty(Duration);
@@ -16,7 +16,7 @@ namespace io.nem2.sdk.Model.Transactions
 
         public MosaicDefinitionTransaction(ulong id, uint nonce, MosaicProperties properties) 
         {
-            MosaicId = id;
+			MosaicId = id;
             Duration = properties.Duration;
             Flags = properties.GetFlags();
             Nonce = nonce;
@@ -33,7 +33,7 @@ namespace io.nem2.sdk.Model.Transactions
 
         public byte Divisibility { get; set; }
 
-        internal override int AddSize()
+        internal override uint AddExtensionSize()
         {
             return 22;
         }

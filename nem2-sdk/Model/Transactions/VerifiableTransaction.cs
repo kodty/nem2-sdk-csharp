@@ -5,31 +5,26 @@ namespace io.nem2.sdk.Model.Transactions
 {
     public abstract class VerifiableTransaction : Transaction
     {
-        public static SimpleTransaction Create(TransactionExtension transaction, NetworkType.Types networkType, ulong fee, Deadline deadline)
+        public static SimpleTransaction Create(TransactionFields transaction, NetworkType.Types networkType, ulong fee, Deadline deadline)
         {
             return new SimpleTransaction(transaction, networkType, fee, deadline);
         }
 
-        public static SimpleTransaction<T> Create<T>(T transaction, NetworkType.Types networkType, ulong fee, Deadline deadline) where T : TransactionExtension
+        public static SimpleTransaction<T> Create<T>(T transaction, NetworkType.Types networkType, ulong fee, Deadline deadline) where T : TransactionFields
         {
-            return new SimpleTransaction<T>(transaction, networkType, fee, deadline);
+            transaction.Network = networkType.GetNetworkByte();
+            transaction.Fee = fee;
+            transaction.Deadline = deadline.Ticks;
+            return new SimpleTransaction<T>(transaction);
         }
 
-        public VerifiableTransaction(byte version, byte network, ushort type, ulong fee, Deadline deadline) : base(version, network, type)
+        public VerifiableTransaction(ISerializableTransaction extension) : base(extension)
         {
-            Size += 80;
-            Fee = fee;
-            Deadline = deadline.Ticks;
-            Signature = new byte[64];
+            TransactionExtension = extension;
+            TransactionFields.Size += 80;
         }
 
-        public byte[] Signature { get; set; }
-
-        public ulong Fee { get; set; }
-
-        public ulong Deadline { get; set; }
-
-        public byte[] VerifiedPayload { get; set; }
+        public ISerializableTransaction TransactionExtension { get; set; }
 
         public abstract bool IsAggregate();
 
@@ -41,8 +36,8 @@ namespace io.nem2.sdk.Model.Transactions
             {
                 Payload = Payload,
                 PayloadSigned = VerifiablePayload,
-                Signature = Signature.ToHex(),
-                Signer = Signer.ToHex(),
+                Signature = TransactionExtension.Signature.ToHex(),
+                Signer = TransactionExtension.Signer.ToHex(),
                 Hash = Hash,
                 IsAggregate = IsAggregate()
             };
@@ -59,31 +54,6 @@ namespace io.nem2.sdk.Model.Transactions
             sha3Hasher.DoFinal(hash, 0);
 
             return hash;
-        }
-
-        protected override void Serialize()
-        {
-            Payload = new byte[Size];
-
-            lock (this)
-            {
-                DataSerializer serializer = new DataSerializer(Payload);
-
-                serializer.SerializeProperty(Size);
-                serializer.SerializeProperty(new byte[4]);
-                serializer.SerializeProperty(Signature);
-                serializer.SerializeProperty(Signer);
-                serializer.SerializeProperty(new byte[4]);
-                serializer.SerializeProperty(Version);
-                serializer.SerializeProperty(Network);
-                serializer.SerializeProperty(Type);
-                serializer.SerializeProperty(Fee);
-                serializer.SerializeProperty(Deadline);
-
-                Extend(serializer);
-
-                VerifiablePayload = Payload.Take(new Range(108, Payload.Length)).ToArray();
-            }
         }
     }
 }

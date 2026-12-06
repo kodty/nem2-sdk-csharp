@@ -5,15 +5,7 @@ namespace io.nem2.sdk.Model.Transactions
 {
     public abstract class Transaction
     {
-        public uint Size { get; set; }
-
-        public byte[] Signer { get; set; }
-
-        public byte Version { get; set; }
-
-        public byte Network { get; set; }
-
-        public ushort Type { get; set; }
+        public ISerializableTransaction TransactionFields { get; set; }
 
         internal byte[] Payload { get; set; }
 
@@ -21,38 +13,29 @@ namespace io.nem2.sdk.Model.Transactions
 
         public string Hash { get; set; }
 
-        public Transaction(byte version, byte network, ushort type)
+        public Transaction(ISerializableTransaction extension)
         {
-            Size += 48;
-            Version = version;
-            Network = network;
-            Type = type;
+            TransactionFields = extension;
+            TransactionFields.Size += 48; 
+            TransactionFields.Size += TransactionFields.AddExtensionSize();
+
         }
 
-        internal abstract void Extend(DataSerializer serializer);
-
-        public static SubTransaction Create(TransactionExtension transaction, NetworkType.Types networkType)
+        public static SubTransaction Create(TransactionFields transaction, NetworkType.Types networkType)
         {
             return new SubTransaction(transaction, networkType);
         }
 
-        public static SubTransaction<T> Create<T>(T transaction, NetworkType.Types networkType) where T : TransactionExtension
+        public static SubTransaction<T> Create<T>(T transaction, NetworkType.Types networkType) where T : TransactionFields
         {
             return new SubTransaction<T>(transaction, networkType);
         }
 
         public Transaction SetSigner(string signer)
         {
-            Signer = signer.FromHex();
+            TransactionFields.Signer = signer.FromHex();
 
             return this;
-        }
-
-        public void SetVersion(byte version)
-        {
-            if (version > 3) throw new Exception("invalid version");
-
-            Version = version;
         }
 
         public virtual SignedTransaction Prepare()
@@ -66,8 +49,8 @@ namespace io.nem2.sdk.Model.Transactions
             {
                 Payload = Payload,
                 PayloadSigned = VerifiablePayload,
-                Signer = Signer.ToHex(),
-                Hash = HashTransaction(Signer.Concat(Payload).ToArray()).ToHex()
+                Signer = TransactionFields.Signer.ToHex(),
+                Hash = HashTransaction(TransactionFields.Signer.Concat(Payload).ToArray()).ToHex()
             };
         }
 
@@ -82,26 +65,20 @@ namespace io.nem2.sdk.Model.Transactions
             return hash;
         }
 
-        protected virtual void Serialize()
+        protected void Serialize()
         {
-            Payload = new byte[Size];
+            Payload = new byte[TransactionFields.Size];
             
             lock (this)
             {
                 DataSerializer serializer = new DataSerializer(Payload);
 
-                serializer.SerializeProperty(Size);
-                serializer.SerializeProperty(new byte[4]);
-                serializer.SerializeProperty(Signer);
-                serializer.SerializeProperty(new byte[4]);
-                serializer.SerializeProperty(Version);
-                serializer.SerializeProperty(Network);
-                serializer.SerializeProperty(Type);
+                var headerlen = SerializeSegments(serializer);
 
-                Extend(serializer);
-
-                VerifiablePayload = Payload.Take(new Range(44, Payload.Length)).ToArray();
+                VerifiablePayload = Payload.Take(new Range(headerlen, Payload.Length)).ToArray();
             }
         }
+
+        internal abstract int SerializeSegments(DataSerializer serializer);
     }   
 }

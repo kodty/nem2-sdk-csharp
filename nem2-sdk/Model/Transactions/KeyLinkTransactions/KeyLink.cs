@@ -2,28 +2,27 @@
 
 namespace io.nem2.sdk.Model.Transactions
 {
-    public class KeyLinkTransaction : TransactionExtension
+    public class KeyLinkTransaction : TransactionFields
     {
-        internal override void Extend(DataSerializer serializer)
+		internal override void SerializeTransactionExtension(DataSerializer serializer)
         {
             serializer.SerializeProperty(LinkedPublicKey);
             serializer.SerializeProperty(LinkAction);        
         }
 
-        public KeyLinkTransaction(TransactionTypes.Types type, string linkedPublicKey, byte linkAction)
+        public KeyLinkTransaction(TransactionTypes.Types type, string linkedPublicKey, byte linkAction) : base(type.GetValue())
         {
-            LinkedPublicKey = linkedPublicKey.FromHex();
-            LinkAction = linkAction;
-            Type = type;
+			LinkedPublicKey = linkedPublicKey.FromHex();
+            LinkAction = linkAction;           
         }
 
         public byte[] LinkedPublicKey { get; set; }
 
         public byte LinkAction { get; set; }
 
-        private TransactionTypes.Types Type { get; set; }
+        public TransactionTypes.Types TransactionType { get; set; }
 
-        internal override int AddSize()
+        internal override uint AddExtensionSize()
         {
             return 33;
         }
@@ -35,7 +34,7 @@ namespace io.nem2.sdk.Model.Transactions
 
         internal override TransactionTypes.Types SetType()
         {
-            return Type;
+            return TransactionType;
         }
     }
 }

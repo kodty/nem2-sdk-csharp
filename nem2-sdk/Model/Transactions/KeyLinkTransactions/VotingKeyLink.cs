@@ -4,7 +4,7 @@ namespace io.nem2.sdk.Model.Transactions
 {
     public class VotingKeyLinkTransaction : KeyLinkTransaction
     {
-        internal override void Extend(DataSerializer serializer)
+        internal override void SerializeTransactionExtension(DataSerializer serializer)
         {
             serializer.SerializeProperty(base.LinkedPublicKey);
             serializer.SerializeProperty(StartEpoch);   
@@ -22,7 +22,7 @@ namespace io.nem2.sdk.Model.Transactions
 
         public uint EndEpoch { get; set; }
 
-        internal override int AddSize()
+        internal override uint AddExtensionSize()
         {
             return 41;
         }

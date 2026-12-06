@@ -3,9 +3,9 @@ using io.nem2.sdk.Model.Accounts;
 
 namespace io.nem2.sdk.Model.Transactions
 {
-    public class SecretLockTransaction : TransactionExtension
+    public class SecretLockTransaction : TransactionFields
     {
-        internal override void Extend(DataSerializer serializer)
+		internal override void SerializeTransactionExtension(DataSerializer serializer)
         {
             serializer.SerializeProperty(Recipient);
             serializer.SerializeProperty(Secret);
@@ -17,7 +17,7 @@ namespace io.nem2.sdk.Model.Transactions
 
         public SecretLockTransaction(string mosaic, ulong amount, ulong duration, string secret, HashType.Types hashAlgo, string recipient)
         {
-            Mosaic = mosaic.FromHex().Reverse().ToArray();
+			Mosaic = mosaic.FromHex().Reverse().ToArray();
             Amount = amount;
             Duration = duration;
             Secret = secret.FromHex();
@@ -39,7 +39,7 @@ namespace io.nem2.sdk.Model.Transactions
 
         public byte[] Recipient { get; set; }
 
-        internal override int AddSize()
+        internal override uint AddExtensionSize()
         {
             return 81;
         }

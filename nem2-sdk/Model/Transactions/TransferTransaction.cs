@@ -4,22 +4,8 @@ using io.nem2.sdk.Model.Articles;
 
 namespace io.nem2.sdk.Model.Transactions
 {
-    public class TransferTransaction_V1 : TransactionExtension
-    {
-        internal override void Extend(DataSerializer serializer)
-        {
-            serializer.SerializeProperty(Recipient);
-            serializer.SerializeProperty(MessegeSize);
-            serializer.SerializeProperty(MosaicsCount);
-            serializer.SerializeProperty(0x0);
-            serializer.SerializeProperty(new byte[4]);
-            serializer.SerializeProperty(MosaicId);
-            serializer.SerializeProperty(MosaicAmount);
-
-            if(Message != null)
-                serializer.SerializeProperty(Message);
-        }
-
+    public class TransferTransaction_V1 : TransactionFields
+    {   
         public byte[] Recipient { get; set; }
 
         public ushort MessegeSize { get; set; }
@@ -46,12 +32,25 @@ namespace io.nem2.sdk.Model.Transactions
                 MessegeSize = (ushort)Message.Length;
             }
             else MessegeSize = 0;
-
         }
 
-        internal override int AddSize() 
+        internal override void SerializeTransactionExtension(DataSerializer serializer)
         {
-            return 48 + MessegeSize;
+            serializer.SerializeProperty(Recipient);
+            serializer.SerializeProperty(MessegeSize);
+            serializer.SerializeProperty(MosaicsCount);
+            serializer.SerializeProperty(0x0);
+            serializer.SerializeProperty(new byte[4]);
+            serializer.SerializeProperty(MosaicId);
+            serializer.SerializeProperty(MosaicAmount);
+
+            if (Message != null)
+                serializer.SerializeProperty(Message);
+        }
+
+        internal override uint AddExtensionSize() 
+        {
+            return (uint)48 + MessegeSize;
         }
 
         internal override byte SetVersion()
