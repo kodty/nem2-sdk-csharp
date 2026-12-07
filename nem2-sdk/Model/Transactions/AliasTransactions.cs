@@ -12,9 +12,6 @@
 
         public byte AliasAction { get; set; }
 
-        internal override byte SetVersion()
-        {
-            return 0x01;
-        }
+        
     }
 }

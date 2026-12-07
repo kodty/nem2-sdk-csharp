@@ -54,10 +54,7 @@ namespace io.nem2.sdk.Model.Transactions
             return 48 + MessegeSize;
         }
 
-        internal override byte SetVersion()
-        {
-            return 0x01;
-        }
+        
 
         internal override TransactionTypes.Types SetType()
         {

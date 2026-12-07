@@ -32,11 +32,6 @@ namespace io.nem2.sdk.Model.Transactions
             return 17;
         }
 
-        internal override byte SetVersion()
-        {
-            return 0x01;
-        }
-
         internal override TransactionTypes.Types SetType()
         {
             return TransactionTypes.Types.MOSAIC_SUPPLY_CHANGE;

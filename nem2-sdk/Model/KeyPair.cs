@@ -106,7 +106,7 @@ namespace io.nem2.sdk.Model
             {
                 transaction.Prepare();
 
-                byte[] signBytes = [.. networkGenHash, .. transaction.VerifiablePayload];
+                byte[] signBytes = [.. networkGenHash, .. transaction.PayloadSigned];
 
                 var signature = NaclFast.SignDetached(msg: signBytes, SecretKey);
 

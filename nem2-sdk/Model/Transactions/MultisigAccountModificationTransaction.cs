@@ -38,11 +38,6 @@ namespace io.nem2.sdk.Model.Transactions
             return 00000000000;
         }
 
-        internal override byte SetVersion()
-        {
-            return 0x01;
-        }
-
         internal override TransactionTypes.Types SetType()
         {
             return TransactionTypes.Types.MULTISIG_ACCOUNT_MODIFICATION;

@@ -76,11 +76,6 @@ namespace io.nem2.sdk.Model.Transactions.AccountRestrictions
             return (8 + _RestrictionAdditions.Length + _RestrictionDeletions.Length);
         }
 
-        internal override byte SetVersion()
-        {
-            return 0x01;
-        }
-
         internal override TransactionTypes.Types SetType()
         {
             return Type;

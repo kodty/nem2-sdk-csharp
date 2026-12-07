@@ -32,11 +32,6 @@ namespace io.nem2.sdk.Model.Transactions
             return TargetAddress.Length + ScopedMetadataKey.Length + TargetNamespaceId.Length + 4 + Value.Length;
         }
 
-        internal override byte SetVersion()
-        {
-            return 0x01;
-        }
-
         internal override TransactionTypes.Types SetType()
         {
             return TransactionTypes.Types.NAMESPACE_METADATA;

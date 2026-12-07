@@ -40,11 +40,6 @@ namespace io.nem2.sdk.Model.Transactions
             return Proof.Length + 59;
         }
 
-        internal override byte SetVersion()
-        {
-            return 0x01;
-        }
-
         internal override TransactionTypes.Types SetType()
         {
             return TransactionTypes.Types.SECRET_PROOF;

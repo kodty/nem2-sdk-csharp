@@ -6,7 +6,7 @@ namespace io.nem2.sdk.Model.Transactions
     {
         internal abstract void Extend(DataSerializer serializer);
         internal abstract int AddSize();
-        internal abstract byte SetVersion();
+        internal virtual byte SetVersion => 0x01;
         internal abstract TransactionTypes.Types SetType();
     }
 }

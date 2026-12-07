@@ -34,11 +34,6 @@ namespace io.nem2.sdk.Model.Transactions
             return MosaicId.Length + RestrictionKey.Length + PreviousRestrictionValue.Length + NewRestrictionValue.Length;
         }
 
-        internal override byte SetVersion()
-        {
-            return 0x01;
-        }
-
         internal override TransactionTypes.Types SetType()
         {
             return TransactionTypes.Types.MOSAIC_ADDRESS_RESTRICTION;
@@ -66,11 +61,6 @@ namespace io.nem2.sdk.Model.Transactions
         internal override int AddSize()
         {
             return MosaicId.Length + RestrictionKey.Length + PreviousRestrictionValue.Length + NewRestrictionValue.Length + TargetAddress.Length;
-        }
-
-        internal override byte SetVersion()
-        {
-            return 0x01;
         }
 
         internal override TransactionTypes.Types SetType()
@@ -105,11 +95,6 @@ namespace io.nem2.sdk.Model.Transactions
         internal override int AddSize()
         {
             return MosaicId.Length + RestrictionKey.Length + PreviousRestrictionValue.Length + NewRestrictionValue.Length + 2;
-        }
-
-        internal override byte SetVersion()
-        {
-            return 0x01;
         }
 
         internal override TransactionTypes.Types SetType()

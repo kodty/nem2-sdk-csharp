@@ -28,7 +28,7 @@ namespace io.nem2.sdk.Model.Transactions
 
         public TransactionCost Cost { get; set; }
 
-        public byte[] VerifiedPayload { get; set; }
+        internal byte[] PayloadSigned { get; set; }
 
         public abstract bool IsAggregate();
 
@@ -39,7 +39,7 @@ namespace io.nem2.sdk.Model.Transactions
             return new SignedTransaction()
             {
                 Payload = Payload,
-                PayloadSigned = VerifiablePayload,
+                PayloadSigned = PayloadSigned,
                 Signature = Signature.Value.ToHex(),
                 Signer = Signer.ToHex(),
                 Hash = Hash,
@@ -79,7 +79,7 @@ namespace io.nem2.sdk.Model.Transactions
 
                 Extend(serializer);
 
-                VerifiablePayload = Payload.Take(new Range(108, Payload.Length)).ToArray();
+                PayloadSigned = Payload.Take(new Range(108, Payload.Length)).ToArray();
             }
 
         }

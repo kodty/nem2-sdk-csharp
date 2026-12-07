@@ -41,11 +41,6 @@ namespace io.nem2.sdk.Model.Transactions
             return 36 + Value.Length;
         }
 
-        internal override byte SetVersion()
-        {
-            return 0x01;
-        }
-
         internal override TransactionTypes.Types SetType()
         {
             return TransactionTypes.Types.ACCOUNT_METADATA;

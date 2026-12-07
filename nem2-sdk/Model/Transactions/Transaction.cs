@@ -17,7 +17,7 @@ namespace io.nem2.sdk.Model.Transactions
 
         internal byte[] Payload { get; set; }
 
-        internal byte[] VerifiablePayload { get; set; }
+        public TransactionExtension TransactionExtension { get; set; }
 
         public string Hash { get; set; }
 
@@ -25,7 +25,7 @@ namespace io.nem2.sdk.Model.Transactions
         {
             Size += 48;
 
-            Version = extension.SetVersion();
+            Version = extension.SetVersion;
             Network = networkType.GetNetworkByte();
             Type = extension.SetType().GetValue();
         }
@@ -59,8 +59,8 @@ namespace io.nem2.sdk.Model.Transactions
             return new SignedTransaction()
             {
                 Payload = Payload,
-                PayloadSigned = VerifiablePayload,
                 Signer = Signer.ToHex(),
+                PayloadSigned = Payload,
                 Hash = HashTransaction(Signer.Concat(Payload).ToArray()).ToHex()
             };
         }
@@ -91,8 +91,6 @@ namespace io.nem2.sdk.Model.Transactions
                 serializer.SerializeProperty(Type);
 
                 Extend(serializer);
-
-                VerifiablePayload = Payload.Take(new Range(44, Payload.Length)).ToArray();
             }
         }
     }   

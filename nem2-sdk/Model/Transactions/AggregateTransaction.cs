@@ -93,10 +93,7 @@ namespace io.nem2.sdk.Model.Transactions
             return 32 + 4 + 4 + (int)PayloadSize;
         }
 
-        internal override byte SetVersion()
-        {
-            return 0x03;
-        }
+        internal override byte SetVersion => 0x03;
 
         internal override TransactionTypes.Types SetType()
         {

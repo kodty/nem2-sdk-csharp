@@ -12,7 +12,5 @@ namespace io.nem2.sdk.Model.Transactions
         }
 
         internal override void Extend(DataSerializer serializer) => TransactionExtension.Extend(serializer);
-
-        public TransactionExtension TransactionExtension { get; set; }
     }
 }
