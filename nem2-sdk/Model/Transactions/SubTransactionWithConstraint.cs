@@ -2,17 +2,15 @@
 
 namespace io.nem2.sdk.Model.Transactions
 {
-    public class SubTransaction<T> : Transaction where T : TransactionExtension
+    public class SubTransaction<T> : SubTransaction where T : TransactionExtension
     {
-        public SubTransaction(T extension, NetworkType.Types networkType) 
-            : base(extension.SetVersion(), networkType.GetNetworkByte(), extension.SetType().GetValue())
-        {         
-            TransactionExtension = extension;
-            Size += (uint)TransactionExtension.AddSize();
+        public SubTransaction(T extension, NetworkType.Types networkType) : base(extension, networkType)
+        {
+            this.TransactionExtension = extension;
         }
 
         internal override void Extend(DataSerializer serializer) => TransactionExtension.Extend(serializer);
 
-        public T TransactionExtension { get; set; }
+        public new T TransactionExtension { get; set; }
     }
 }

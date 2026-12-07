@@ -172,18 +172,6 @@ namespace Coppery
                 .Select(e => JsonSerializerExtension.Deserialize<CosignatureSignedTransaction>(e));
         }
 
-        private bool TransactionHasSignerOrReceptor(VerifiableTransaction transaction, Address address)
-        {
-            var isReceptor = false;
-
-            if (transaction.Type == TransactionTypes.Types.TRANSFER.GetValue())
-            {
-                isReceptor = Address.EncodeAddress(((TransferTransaction_V1)((SimpleTransaction)transaction).TransactionExtension).Recipient) == address.Plain;
-            }
-
-            return Address.CreateFromPublicKey(transaction.Signer.ToHex(), address.NetworkByte).Plain == address.Plain || isReceptor;
-        }
-
         public void Close()
         {
             ClientSocket.Abort();

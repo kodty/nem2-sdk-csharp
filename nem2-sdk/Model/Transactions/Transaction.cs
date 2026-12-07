@@ -21,12 +21,13 @@ namespace io.nem2.sdk.Model.Transactions
 
         public string Hash { get; set; }
 
-        public Transaction(byte version, byte network, ushort type)
+        public Transaction(TransactionExtension extension, NetworkType.Types networkType)
         {
             Size += 48;
-            Version = version;
-            Network = network;
-            Type = type;
+
+            Version = extension.SetVersion();
+            Network = networkType.GetNetworkByte();
+            Type = extension.SetType().GetValue();
         }
 
         internal abstract void Extend(DataSerializer serializer);
@@ -46,13 +47,6 @@ namespace io.nem2.sdk.Model.Transactions
             Signer = signer.FromHex();
 
             return this;
-        }
-
-        public void SetVersion(byte version)
-        {
-            if (version > 3) throw new Exception("invalid version");
-
-            Version = version;
         }
 
         public virtual SignedTransaction Prepare()
@@ -83,9 +77,7 @@ namespace io.nem2.sdk.Model.Transactions
         }
 
         protected virtual void Serialize()
-        {
-            Payload = new byte[Size];
-            
+        {  
             lock (this)
             {
                 DataSerializer serializer = new DataSerializer(Payload);

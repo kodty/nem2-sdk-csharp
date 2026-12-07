@@ -5,11 +5,11 @@ namespace io.nem2.sdk.Model.Transactions
 {
     public class SimpleTransaction : VerifiableTransaction
     {
-        public SimpleTransaction(TransactionExtension extension, NetworkType.Types networkType, TransactionCost cost)
-            : base(extension.SetVersion(), networkType.GetNetworkByte(), extension.SetType().GetValue(), cost)
+        public SimpleTransaction(TransactionExtension extension, NetworkType.Types networkType, TransactionCost cost) : base(extension, networkType, cost)
         {
             TransactionExtension = extension;
             Size += (uint)TransactionExtension.AddSize();
+            Payload = new byte[Size];
         }
 
         internal override void Extend(DataSerializer serializer) => TransactionExtension.Extend(serializer);

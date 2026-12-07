@@ -5,8 +5,6 @@ using io.nem2.sdk.Model.Articles;
 
 namespace io.nem2.sdk.Model.Transactions
 {
-    
-
     public abstract class VerifiableTransaction : Transaction
     {
         public static SimpleTransaction Create(TransactionExtension transaction, NetworkType.Types networkType, TransactionCost cost)
@@ -19,7 +17,7 @@ namespace io.nem2.sdk.Model.Transactions
             return new SimpleTransaction<T>(transaction, networkType, cost);
         }
 
-        public VerifiableTransaction(byte version, byte network, ushort type, TransactionCost cost) : base(version, network, type)
+        public VerifiableTransaction(TransactionExtension extension, NetworkType.Types networkType, TransactionCost cost) : base(extension, networkType)
         {
             Size += 80;
             Cost = cost;
@@ -64,8 +62,6 @@ namespace io.nem2.sdk.Model.Transactions
 
         protected override void Serialize()
         {
-            Payload = new byte[Size];
-
             lock (this)
             {
                 DataSerializer serializer = new DataSerializer(Payload);
