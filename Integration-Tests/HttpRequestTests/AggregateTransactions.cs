@@ -36,6 +36,7 @@ namespace Integration_Tests.HttpRequestTests
             
             // payload w/ reverse parameters
             var pMosaicMeta = Transaction.Create(
+                signer: mosaicMeta.SignerPublicKey,
                 new MosaicMetadataTransaction(
                     mosaicMeta.TargetAddress,
                     mosaicMeta.ScopedMetadataKey.FromHex().Reverse().ToArray().ToHex(),
@@ -48,6 +49,7 @@ namespace Integration_Tests.HttpRequestTests
 
             Assert.True(transaction.Deadline == 119511733869);
             Assert.True(transaction.MaxFee == 32800);
+            Assert.True(pMosaicMeta.Signer.ToHex() == mosaicMeta.SignerPublicKey);
             Assert.True(pMosaicMeta.Version == 1);
             Assert.True(pMosaicMeta.Network == 152);
             Assert.True(pMosaicMeta.Type.GetRawValue() == TransactionTypes.Types.MOSAIC_METADATA);
@@ -58,9 +60,6 @@ namespace Integration_Tests.HttpRequestTests
             Assert.True(pMosaicMeta.TransactionExtension.ValueSize == mosaicMeta.ValueSize);
             Assert.True(pMosaicMeta.TransactionExtension.ValueSizeDelta == mosaicMeta.ValueSizeDelta);
 
-            // set signer of embedded tx
-            pMosaicMeta.Signer = mosaicMeta.SignerPublicKey.FromHex();
-
             var embeddedPayload = pMosaicMeta.Prepare();
 
             var componentHash = Transaction.HashTransaction(pMosaicMeta.Signer.Concat(embeddedPayload.PayloadSigned).ToArray());
@@ -68,13 +67,13 @@ namespace Integration_Tests.HttpRequestTests
             var payload = new AggregatePayload([pMosaicMeta], true);
 
             var tx = VerifiableTransaction.Create(
+                signer: transaction.SignerPublicKey,
                 payload,
                 transaction.Network.GetNetworkValue(),
                 new TransactionCost(transaction.MaxFee, new Deadline(NetworkType.Types.TEST_NET, transaction.Deadline))
                 );
 
             tx.Signature = new Signature(transaction.Signature.FromHex());
-            tx.Signer = transaction.SignerPublicKey.FromHex();
          
             Assert.True(tx.Version == 3);
             Assert.True(tx.Network == 152);
@@ -97,6 +96,7 @@ namespace Integration_Tests.HttpRequestTests
             var transaction = ((SimpleTransfer)result.ComposedResponse.Transaction);
 
             var tx = VerifiableTransaction.Create(
+                transaction.SignerPublicKey,
                 new TransferTransaction_V1(
                     Address.CreateFromHex(transaction.RecipientAddress),
                     transaction.Message == null ? EmptyMessage.Create() : PlainMessage.Create(transaction.Message),
@@ -107,7 +107,6 @@ namespace Integration_Tests.HttpRequestTests
                 );
 
             tx.Signature = new Signature(transaction.Signature.FromHex());
-            tx.Signer = transaction.SignerPublicKey.FromHex();
 
             var payload = tx.Prepare();
 

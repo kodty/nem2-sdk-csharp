@@ -35,9 +35,7 @@ namespace Unit_Tests.Crypto
                    Mosaic.CreateFromHexIdentifier("72C0212E67A08BCE", 1000)
                    );
 
-            var transfer = VerifiableTransaction.Create(extension, NetworkType.Types.TEST_NET, new TransactionCost(1000, Deadline.AddHours(24)));
-
-            transfer.SetSigner(keyPair.PublicKeyString);
+            var transfer = VerifiableTransaction.Create(keyPair.PublicKeyString, extension, NetworkType.Types.TEST_NET, new TransactionCost(1000, Deadline.AddHours(24)));
 
             var st = keyPair.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
 

@@ -7,7 +7,7 @@ namespace io.nem2.sdk.Model.Transactions
     {
         public SimpleTransaction(T extension, NetworkType.Types networkType, TransactionCost cost) : base(extension, networkType, cost)
         {
-            this.TransactionExtension = extension;
+            TransactionExtension = extension;
         }
 
         internal override void Extend(DataSerializer serializer) => TransactionExtension.Extend(serializer);

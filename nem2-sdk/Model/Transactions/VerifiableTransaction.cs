@@ -7,14 +7,14 @@ namespace io.nem2.sdk.Model.Transactions
 {
     public abstract class VerifiableTransaction : Transaction
     {
-        public static SimpleTransaction Create(TransactionExtension transaction, NetworkType.Types networkType, TransactionCost cost)
+        public static SimpleTransaction Create(string signer, TransactionExtension transaction, NetworkType.Types networkType, TransactionCost cost)
         {
-            return new SimpleTransaction(transaction, networkType, cost);
+            return new SimpleTransaction(transaction, networkType, cost) { Signer = signer.FromHex() };
         }
 
-        public static SimpleTransaction<T> Create<T>(T transaction, NetworkType.Types networkType, TransactionCost cost) where T : TransactionExtension
+        public static SimpleTransaction<T> Create<T>(string signer, T transaction, NetworkType.Types networkType, TransactionCost cost) where T : TransactionExtension
         {
-            return new SimpleTransaction<T>(transaction, networkType, cost);
+            return new SimpleTransaction<T>(transaction, networkType, cost) { Signer = signer.FromHex() };
         }
 
         public VerifiableTransaction(TransactionExtension extension, NetworkType.Types networkType, TransactionCost cost) : base(extension, networkType)
@@ -81,6 +81,7 @@ namespace io.nem2.sdk.Model.Transactions
 
                 VerifiablePayload = Payload.Take(new Range(108, Payload.Length)).ToArray();
             }
+
         }
     }
 }

@@ -8,6 +8,7 @@ using io.nem2.sdk.Model.Transactions;
 using System.Diagnostics;
 using System.Reactive.Linq;
 using System.Text.Json;
+using TweetNaclSharp.Core;
 
 namespace Integration_Tests.HttpRequestTests.AccountHttpTests
 {
@@ -134,15 +135,13 @@ namespace Integration_Tests.HttpRequestTests.AccountHttpTests
             var accountClient = new AccountHttp(HttpSetUp.Node, HttpSetUp.Port);
             var account = new PublicAccount(pubKey, NetworkType.Types.MAIN_NET);
 
-            Debug.WriteLine(101);
             var response = accountClient.GetAccount(pubKey);
-            Debug.WriteLine(102);
 
-            var keys = SecretKeyPair.CreateFromPrivateKey(HttpSetUp.TestSK);
-            
+            var keys = SecretKeyPair.CreateFromPrivateKey(HttpSetUp.TestSK);          
 
             // create embedded transaction(s)
             var transfer = Transaction.Create(
+                keys.PublicKeyString,
                new TransferTransaction_V1(
                    address: Address.CreateFromEncoded("TA3GCBHJBTRCEHVYVHCNUCULY2NB76W7MVECFUY"),
                    messege: EmptyMessage.Create(),
@@ -151,9 +150,6 @@ namespace Integration_Tests.HttpRequestTests.AccountHttpTests
                 NetworkType.Types.TEST_NET
                );
 
-            transfer.SetSigner(keys.PublicKeyString);
-
-         
             var r = response.Wait();
 
             Debug.WriteLine(((AccountData)JsonSerializer.Deserialize(r.Response.Content.ReadAsStringAsync().Result, typeof(AccountData))).Id);

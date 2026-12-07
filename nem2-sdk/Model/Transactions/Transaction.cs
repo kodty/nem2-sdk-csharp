@@ -7,7 +7,7 @@ namespace io.nem2.sdk.Model.Transactions
     {
         public uint Size { get; set; }
 
-        public byte[] Signer { get; set; }
+        public required byte[] Signer { get; set; }
 
         public byte Version { get; set; }
 
@@ -32,14 +32,14 @@ namespace io.nem2.sdk.Model.Transactions
 
         internal abstract void Extend(DataSerializer serializer);
 
-        public static SubTransaction Create(TransactionExtension transaction, NetworkType.Types networkType)
+        public static SubTransaction Create(string signer, TransactionExtension transaction, NetworkType.Types networkType)
         {
-            return new SubTransaction(transaction, networkType);
+            return new SubTransaction(transaction, networkType) { Signer = signer.FromHex() };
         }
 
-        public static SubTransaction<T> Create<T>(T transaction, NetworkType.Types networkType) where T : TransactionExtension
+        public static SubTransaction<T> Create<T>(string signer, T transaction, NetworkType.Types networkType) where T : TransactionExtension
         {
-            return new SubTransaction<T>(transaction, networkType);
+            return new SubTransaction<T>(transaction, networkType) { Signer = signer.FromHex() };
         }
 
         public Transaction SetSigner(string signer)
