@@ -1,7 +1,14 @@
 ﻿namespace io.nem2.sdk.Infrastructure.Responses
 {
-    public class Signature
+    public class FinalisationSignature
     {
+        private byte[] signature;
+
+        public FinalisationSignature(byte[] signature)
+        {
+            this.signature = signature;
+        }
+
         public Root Root { get; set; }
         public Bottom Bottom { get; set; }
     }
@@ -23,7 +30,7 @@
         public int Stage { get; set; }
         public ulong Height { get; set; }
         public List<string> Hashes { get; set; }
-        public List<Signature> Signatures { get; set; }
+        public List<FinalisationSignature> Signatures { get; set; }
     }
 
     public class FinalizationProof

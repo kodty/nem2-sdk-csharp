@@ -4,8 +4,8 @@ using io.nem2.sdk.Infrastructure.Responses;
 using io.nem2.sdk.Model;
 using io.nem2.sdk.Model.Accounts;
 using io.nem2.sdk.Model.Articles;
+using io.nem2.sdk.Model.Articles.Distinct.Symbol;
 using io.nem2.sdk.Model.Transactions;
-using System.Diagnostics;
 using System.Reactive.Linq;
 using TweetNaclSharp;
 
@@ -65,31 +65,22 @@ namespace Integration_Tests.HttpRequestTests
 
             var componentHash = Transaction.HashTransaction(pMosaicMeta.Signer.Concat(embeddedPayload.PayloadSigned).ToArray());
 
-            Debug.WriteLine(componentHash.ToHex());
-
             var payload = new AggregatePayload([pMosaicMeta], true);
 
             var tx = VerifiableTransaction.Create(
                 payload,
                 transaction.Network.GetNetworkValue(),
-                transaction.MaxFee,
-                new Deadline(NetworkType.Types.TEST_NET, 0)
+                new TransactionCost(transaction.MaxFee, new Deadline(NetworkType.Types.TEST_NET, transaction.Deadline))
                 );
 
-            tx.Deadline = transaction.Deadline;
-            tx.Fee = transaction.MaxFee;
-            tx.Signature = transaction.Signature.FromHex();
+            tx.Signature = new Signature(transaction.Signature.FromHex());
             tx.Signer = transaction.SignerPublicKey.FromHex();
          
             Assert.True(tx.Version == 3);
             Assert.True(tx.Network == 152);
             Assert.True(tx.Type.GetRawValue() == TransactionTypes.Types.AGGREGATE_COMPLETE);
 
-
             var preparedTransaction = tx.Prepare();
-
-            Debug.WriteLine(preparedTransaction.Payload.ToHex());
-            Debug.WriteLine("signed payload " + preparedTransaction.PayloadSigned.ToHex());
 
             // append network gen hash
             Assert.True(NaclFast.SignDetachedVerify(HttpSetUp.genHash.FromHex().Concat(preparedTransaction.PayloadSigned.Take(52)).ToArray(), transaction.Signature.FromHex(), transaction.SignerPublicKey.FromHex()));
@@ -112,12 +103,10 @@ namespace Integration_Tests.HttpRequestTests
                     Mosaic.CreateFromHexIdentifier(transaction.Mosaics[0].Id, transaction.Mosaics[0].Amount)
                     ),
                 transaction.Network.GetNetworkValue(),
-                transaction.MaxFee,
-                new Deadline(NetworkType.Types.MAIN_NET, 0)
+                new TransactionCost(transaction.MaxFee, new Deadline(NetworkType.Types.MAIN_NET, 170879695142))
                 );
 
-            tx.Deadline = 170879695142; 
-            tx.Signature = transaction.Signature.FromHex();
+            tx.Signature = new Signature(transaction.Signature.FromHex());
             tx.Signer = transaction.SignerPublicKey.FromHex();
 
             var payload = tx.Prepare();

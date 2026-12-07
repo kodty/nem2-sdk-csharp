@@ -50,9 +50,12 @@
                     break;
             }
 
-            var now = DateTime.UtcNow;
+            Ticks = ticks;
+        }
 
-            var deadline = now - EpochDate;
+        public Deadline(ulong ticks)
+        {
+            EpochDate = TestNet;
 
             Ticks = ticks;
         }

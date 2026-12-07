@@ -29,16 +29,17 @@ namespace Unit_Tests.Crypto
         {
             var keyPair = SecretKeyPair.CreateFromPrivateKey(HttpSetUp.TestSK);
 
-            var account = new Account(HttpSetUp.TestSK, NetworkType.Types.TEST_NET);
-            var address = Address.CreateFromEncoded("TDRBSRHCPTURSR2M4IWUCRLSLYZCOZXBUJ4OIFA");
+            var extension = new TransferTransaction_V1(
+                   Address.CreateFromEncoded("TDRBSRHCPTURSR2M4IWUCRLSLYZCOZXBUJ4OIFA"), 
+                   PlainMessage.Create("hello"), 
+                   Mosaic.CreateFromHexIdentifier("72C0212E67A08BCE", 1000)
+                   );
 
-            var factory = new TransactionFactory(NetworkType.Types.TEST_NET, HttpSetUp.TestnetNode, HttpSetUp.Port);
+            var transfer = VerifiableTransaction.Create(extension, NetworkType.Types.TEST_NET, new TransactionCost(1000, Deadline.AddHours(24)));
 
-            var tx = factory.CreateTransferTransaction(address, PlainMessage.Create("hello"), Mosaic.CreateFromHexIdentifier("72C0212E67A08BCE", 1000), 1000);
+            transfer.SetSigner(keyPair.PublicKeyString);
 
-            tx.SetSigner(keyPair.PublicKeyString);
-
-            var st = keyPair.SignTransaction(tx, HttpSetUp.genHash.FromHex()).Prepare();
+            var st = keyPair.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
 
             Assert.True(st.VerifySignature(HttpSetUp.genHash.FromHex()));
         }

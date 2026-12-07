@@ -1,5 +1,6 @@
 ﻿using io.nem2.sdk.Infrastructure;
 using io.nem2.sdk.Infrastructure.Responses;
+using io.nem2.sdk.Model.Articles.Distinct.Symbol;
 using io.nem2.sdk.Model.Transactions;
 using Org.BouncyCastle.Crypto.Digests;
 using Org.BouncyCastle.Security;
@@ -109,8 +110,9 @@ namespace io.nem2.sdk.Model
 
                 var signature = NaclFast.SignDetached(msg: signBytes, SecretKey);
 
-                transaction.Signature = signature;
-                transaction.Hash = VerifiableTransaction.HashTransaction(transaction.Signature, PublicKey, signBytes).ToHex();
+                transaction.Signature = new Signature(signature);
+
+                transaction.Hash = VerifiableTransaction.HashTransaction(transaction.Signature.Value, PublicKey, signBytes).ToHex();
 
                 return transaction;
             }

@@ -66,40 +66,34 @@ namespace Unit_Tests.Model.Transactions.Verified
         {
             var keys = SecretKeyPair.CreateFromPrivateKey(HttpSetUp.TestSK);
             var keys2 = SecretKeyPair.CreateFromPrivateKey(HttpSetUp.AggregateSubSK);
-            
-            // create embedded transaction(s)
-            var transfer = Transaction.Create(
-               new TransferTransaction_V1(
+
+            var extension = new TransferTransaction_V1(
                    address: Address.CreateFromEncoded("TA3GCBHJBTRCEHVYVHCNUCULY2NB76W7MVECFUY"),
                    messege: EmptyMessage.Create(),
                    mosaic: Mosaic.CreateFromHexIdentifier("72C0212E67A08BCE", 10000000)
-                   ),
-                NetworkType.Types.TEST_NET
-               );
+                   );
 
-            transfer.SetSigner(keys.PublicKeyString);
+            var subtransfer = Transaction.Create(extension, NetworkType.Types.TEST_NET);
 
-            // create embedded transaction(s)
-            var transfer2 = Transaction.Create(
-               new TransferTransaction_V1(
+            subtransfer.SetSigner(keys.PublicKeyString);
+
+            var extension2 = new TransferTransaction_V1(
                    address: Address.CreateFromEncoded("TA3GCBHJBTRCEHVYVHCNUCULY2NB76W7MVECFUY"),
                    messege: EmptyMessage.Create(),
                    mosaic: Mosaic.CreateFromHexIdentifier("72C0212E67A08BCE", 12010201)
-                   ),
-                NetworkType.Types.TEST_NET
-               );
+                   );
 
-            transfer2.SetSigner(keys2.PublicKeyString);
+            var subtransfer2 = Transaction.Create(extension, NetworkType.Types.TEST_NET);
 
             // create payload
-            var payload = new AggregatePayload([transfer], true);
+            var payload = new AggregatePayload([subtransfer, subtransfer2], true);
 
             // build aggregate
             var aggregate = VerifiableTransaction.Create(
                 payload,
                 NetworkType.Types.TEST_NET,
-                10000000,
-                Deadline.AddHours(1));
+                new TransactionCost(10000000, Deadline.AddHours(1))
+                );
 
             aggregate.SetSigner(keys.PublicKeyString);
 
@@ -126,19 +120,15 @@ namespace Unit_Tests.Model.Transactions.Verified
         {
             var keys = SecretKeyPair.CreateFromPrivateKey(HttpSetUp.TestSK);
 
-            var transfer = VerifiableTransaction.Create(
-                new TransferTransaction_V1(
+            var extension = new TransferTransaction_V1(
                     address: Address.CreateFromEncoded("TDX7QVF6XXMJNDFFRIOYTV4N3GSVUGNTWVCIMZQ"),
                     messege: EmptyMessage.Create(),
                     mosaic: Mosaic.CreateFromHexIdentifier("72C0212E67A08BCE", 1000000)
-                    ),
-                 NetworkType.Types.TEST_NET,
-                1000000,
-                Deadline.AddHours(1)
-                );
+                    );
+
+            var transfer = VerifiableTransaction.Create(extension, NetworkType.Types.TEST_NET, new TransactionCost(1000000, new Deadline(117756998097)));
 
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 117756998097;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
 
@@ -162,39 +152,29 @@ namespace Unit_Tests.Model.Transactions.Verified
         {
             var keys = SecretKeyPair.CreateFromPrivateKey(HttpSetUp.TestSK);
 
-            var transfer = VerifiableTransaction.Create(
-                 new TransferTransaction_V1(
-                   Address.CreateFromEncoded(HttpSetUp.TestRecipient),
-                   EmptyMessage.Create(),
-                   Mosaic.CreateFromHexIdentifier("72C0212E67A08BCE", 1000000)),
-                NetworkType.Types.TEST_NET,
-                1000000,
-                Deadline.AddHours(1)
-               );
+            var extension = new TransferTransaction_V1(
+                    Address.CreateFromEncoded(HttpSetUp.TestRecipient),
+                    EmptyMessage.Create(),
+                    Mosaic.CreateFromHexIdentifier("72C0212E67A08BCE", 1000000)
+                    );
 
-            transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 118252829489;
+            var subtransfer = VerifiableTransaction.Create(extension, NetworkType.Types.TEST_NET, new TransactionCost(1000000, new Deadline(118252829489)));
 
-            var transferResult = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
+            subtransfer.SetSigner(keys.PublicKeyString);
 
-            Assert.That(transferResult.Payload.ToHex(), Is.EqualTo("B000000000000000FFF5CBDC9346843342BA5AF9A777C6D53B51591668D081653D9AB17440CCA8F189B1BBAA414C7DBD0044BBD1440904EF2C7D36421FDD887F5667C830B1FF9504F8D6857FBE59B1E30C6EF73C208E3082AB0102352C8B67175E24B83D371DF3F7000000000198544140420F000000000031FB6A881B00000098D9807AC250198EA57D689A7239DFA3B52E1506A3F71FDC0000010000000000CE8BA0672E21C07240420F0000000000"));
+            var transferResult = keys.SignTransaction(subtransfer, HttpSetUp.genHash.FromHex()).Prepare();
 
-            var hashlock = VerifiableTransaction.Create(
-                new LockFundsTransaction(
-                    "72C0212E67A08BCE",
-                    10000000,
-                    2880,
-                    transferResult.Hash),
-                NetworkType.Types.TEST_NET,
-                1000000,
-                Deadline.AddHours(1));
+                Assert.That(transferResult.Payload.ToHex(), Is.EqualTo("B000000000000000FFF5CBDC9346843342BA5AF9A777C6D53B51591668D081653D9AB17440CCA8F189B1BBAA414C7DBD0044BBD1440904EF2C7D36421FDD887F5667C830B1FF9504F8D6857FBE59B1E30C6EF73C208E3082AB0102352C8B67175E24B83D371DF3F7000000000198544140420F000000000031FB6A881B00000098D9807AC250198EA57D689A7239DFA3B52E1506A3F71FDC0000010000000000CE8BA0672E21C07240420F0000000000"));
 
-            hashlock.SetSigner(keys.PublicKeyString);
-            hashlock.Deadline = 118252829538;
+            var extension2 = new LockFundsTransaction("72C0212E67A08BCE", 10000000, 2880, transferResult.Hash);
 
-            var hashlockResult = keys.SignTransaction(hashlock, HttpSetUp.genHash.FromHex()).Prepare();
+            var hashLock = VerifiableTransaction.Create(extension2, NetworkType.Types.TEST_NET, new TransactionCost(1000000, new Deadline(118252829538)));
 
-            Assert.That(hashlockResult.Payload.ToHex(), Is.EqualTo("B8000000000000004B410773EDF2D53DF47DD2B5802E25C786B7041BF129619C908A56C3CC1B571CA4AA0B9133354D349E845AF87CDD753FCEBE28CB770449D0E970F235E07BB90CF8D6857FBE59B1E30C6EF73C208E3082AB0102352C8B67175E24B83D371DF3F7000000000198484140420F000000000062FB6A881B000000CE8BA0672E21C0728096980000000000400B000000000000D556C9E5630C16F3CBDCCB2C693219FD32AF95D8A8CC17F3A4844A6C35554B8E"));
+            hashLock.SetSigner(keys.PublicKeyString);
+
+            var hashlockResult = keys.SignTransaction(hashLock, HttpSetUp.genHash.FromHex()).Prepare();
+
+                Assert.That(hashlockResult.Payload.ToHex(), Is.EqualTo("B8000000000000004B410773EDF2D53DF47DD2B5802E25C786B7041BF129619C908A56C3CC1B571CA4AA0B9133354D349E845AF87CDD753FCEBE28CB770449D0E970F235E07BB90CF8D6857FBE59B1E30C6EF73C208E3082AB0102352C8B67175E24B83D371DF3F7000000000198484140420F000000000062FB6A881B000000CE8BA0672E21C0728096980000000000400B000000000000D556C9E5630C16F3CBDCCB2C693219FD32AF95D8A8CC17F3A4844A6C35554B8E"));
         }
 
         public async Task CreateAggregateBondedTest()
@@ -202,43 +182,37 @@ namespace Unit_Tests.Model.Transactions.Verified
             var keys = SecretKeyPair.CreateFromPrivateKey(HttpSetUp.TestSK);
             var keys2 = SecretKeyPair.CreateFromPrivateKey(HttpSetUp.privKey);
 
-            var transfer = new TransactionFactory(NetworkType.Types.TEST_NET, HttpSetUp.TestnetNode, HttpSetUp.Port)
-                .CreateTransferTransaction(
-                    Address.CreateFromEncoded("TDX7QVF6XXMJNDFFRIOYTV4N3GSVUGNTWVCIMZQ"),
-                    PlainMessage.Create("hello"),
-                    Mosaic.CreateFromHexIdentifier("72C0212E67A08BCE", 1000000),
-                    1000000
-                );
+            var extension = new TransferTransaction_V1(
+                    address: Address.CreateFromEncoded("TDX7QVF6XXMJNDFFRIOYTV4N3GSVUGNTWVCIMZQ"),
+                    messege: PlainMessage.Create("hello"),
+                    mosaic: Mosaic.CreateFromHexIdentifier("72C0212E67A08BCE", 1000000)
+                    );
 
-                transfer.SetSigner(keys.PublicKeyString);
+            var subtransfer = Transaction.Create(extension, NetworkType.Types.TEST_NET);
 
-            var transfer2 = new TransactionFactory(NetworkType.Types.TEST_NET, HttpSetUp.TestnetNode, HttpSetUp.Port)
-                .CreateTransferTransaction(
+            subtransfer.SetSigner(keys.PublicKeyString);
+
+            var extension2 = new TransferTransaction_V1(
                     Address.CreateFromEncoded("TA3GCBHJBTRCEHVYVHCNUCULY2NB76W7MVECFUY"),
                     PlainMessage.Create("hello"),
-                    Mosaic.CreateFromHexIdentifier("72C0212E67A08BCE", 200),
-                    800000
-                );
+                    Mosaic.CreateFromHexIdentifier("72C0212E67A08BCE", 200)
+                    );
 
-                transfer2.SetSigner(keys2.PublicKeyString);
+            var subtransfer2 = Transaction.Create(extension2, NetworkType.Types.TEST_NET);
+
+            subtransfer2.SetSigner(keys2.PublicKeyString);
 
             var aggregateBonded = VerifiableTransaction.Create(
-                new AggregatePayload([transfer, transfer2], false),
-                NetworkType.Types.TEST_NET,
-                10000000,
-                Deadline.AddHours(1));
+                transaction: new AggregatePayload([subtransfer, subtransfer2], false),
+                networkType: NetworkType.Types.TEST_NET,
+                cost: new TransactionCost(10000000, new Deadline(117756998097))
+                );
 
             aggregateBonded.SetSigner(keys.PublicKeyString);
 
             //aggregateBonded.Cosign([keys2]);
 
-            //transfer.Deadline = DataConverter.ConvertFrom((ulong)117756998097);
-
             var result = keys.SignTransaction(aggregateBonded, HttpSetUp.genHash.FromHex());
-
-            //Debug.WriteLine(result.Payload.ToHex());
-            //Debug.WriteLine(DataConverter.ConvertTo<ulong>(aggregateBonded.Deadline));
-            //Debug.WriteLine(DataConverter.ConvertTo<ulong>(aggregateBonded.Fee));
 
             //var client = new TransactionHttp(HttpSetUp.TestnetNode, HttpSetUp.Port);
             //
@@ -257,15 +231,15 @@ namespace Unit_Tests.Model.Transactions.Verified
         {
             var keys = SecretKeyPair.CreateFromPrivateKey(HttpSetUp.TestSK);
 
-            var transfer = new TransactionFactory(NetworkType.Types.TEST_NET, HttpSetUp.TestnetNode, HttpSetUp.Port)
-                 .CreateMosaicDefinitionTransaction(
+            var extension = new MosaicDefinitionTransaction(
                     IdGenerator.GenerateMosaicId(Address.DecodeAddress(PublicAccount.CreateFromPublicKey(keys.PublicKeyString, NetworkType.Types.TEST_NET).Address.Plain), 827369870),
                     827369870,
-                    new MosaicProperties(true, true, true, true, 6, 259200),
-                    1000000);
+                    new MosaicProperties(true, true, true, true, 6, 259200)
+                    );
+
+            var transfer = VerifiableTransaction.Create(extension, NetworkType.Types.TEST_NET, new TransactionCost(1000000, new Deadline(118101078075)));
 
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 118101078075;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
 
@@ -279,19 +253,14 @@ namespace Unit_Tests.Model.Transactions.Verified
 
             var root = IdGenerator.GenerateId(0, "plasma", true);
 
-            var transfer = new TransactionFactory(NetworkType.Types.TEST_NET, HttpSetUp.TestnetNode, HttpSetUp.Port)
-                .CreateNamespaceRegistrationTransaction(
-                    259200,
-                    0,
-                    root,
-                    NamespaceTypes.Types.RootNamespace,
-                    "plasma",
-                    100000);
+            var extension = new RegisterNamespace(duration: 259200, parentId: 0, id: root, type: NamespaceTypes.Types.RootNamespace, name: "plasma");
+            
+            var transfer = VerifiableTransaction.Create(extension, NetworkType.Types.TEST_NET, new TransactionCost(100000, new Deadline(118099407728)));
 
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 118099407728;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
+            
             Assert.That(result.Hash == "B4152F1E00335518CD370022252816DEAF61BEFEC7B4A8763D9D0E3BD863114C");
             Assert.That(result.Payload.ToHex(), Is.EqualTo("98000000000000000A7E8459A239F63B9F01EBC5CFB4929A37574BE94574AFF683E0B46CB239D18E502329816E0BDA476856822A2B9EA4AF7EC54188D60E449FCE4585D7822EE901F8D6857FBE59B1E30C6EF73C208E3082AB0102352C8B67175E24B83D371DF3F70000000001984E41A08601000000000070F3457F1B00000080F403000000000086E4FDE34B139F8F0006706C61736D61"));
         }
@@ -303,17 +272,11 @@ namespace Unit_Tests.Model.Transactions.Verified
 
             var root = IdGenerator.GenerateId(0, "plasma", true);
 
-            var transfer = new TransactionFactory(NetworkType.Types.TEST_NET, HttpSetUp.TestnetNode, HttpSetUp.Port)
-                .CreateNamespaceRegistrationTransaction(
-                    0,
-                    root,
-                    IdGenerator.GenerateId(root, "aeternae", true),
-                    NamespaceTypes.Types.SubNamespace,
-                    "aeternae",
-                    100000);
+            var extension = new RegisterNamespace(0, root, IdGenerator.GenerateId(root, "aeternae", true), NamespaceTypes.Types.SubNamespace, "aeternae");
+
+            var transfer = VerifiableTransaction.Create(extension, NetworkType.Types.TEST_NET, new TransactionCost(100000, new Deadline(118099685418)));
 
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 118099685418;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
 
@@ -332,15 +295,11 @@ namespace Unit_Tests.Model.Transactions.Verified
 
             var sub = IdGenerator.GenerateId(root, "aeternae", true);
 
-            var transfer = new TransactionFactory(NetworkType.Types.TEST_NET, HttpSetUp.TestnetNode, HttpSetUp.Port)
-               .CreateMosaicAliasTransaction(
-                   id,
-                   sub,
-                   0x1,
-                   1000000);
+            var extension = new MosaicAliasTransaction(mosaicId: id, namespaceId: sub, aliasAction: 0x1);
+
+            var transfer = VerifiableTransaction.Create(extension, NetworkType.Types.TEST_NET, new TransactionCost(1000000, new Deadline(118099831562)));
 
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 118099831562;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
 
@@ -356,15 +315,15 @@ namespace Unit_Tests.Model.Transactions.Verified
 
             var sub = IdGenerator.GenerateId(root, "aeternae", true);
 
-            var transfer = new TransactionFactory(NetworkType.Types.TEST_NET, HttpSetUp.TestnetNode, HttpSetUp.Port)
-                .CreateMosaicSupplyChangeTransaction(
+            var transfer = VerifiableTransaction.Create(
+                 new MosaicSupplyChangeTransaction(
                     10000000000000,
                     sub,
-                    MosaicSupplyType.Type.INCREASE,
-                    1000000);
-
+                    MosaicSupplyType.Type.INCREASE),
+                 NetworkType.Types.TEST_NET,
+                 new TransactionCost(1000000, new Deadline(118101233052)));
+            
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 118101233052;
         
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
 
@@ -380,16 +339,16 @@ namespace Unit_Tests.Model.Transactions.Verified
             var root = IdGenerator.GenerateId(0, "plasma", true);
             
             var sub = IdGenerator.GenerateId(root, "aeternae", true);
-            
-            var transfer = new TransactionFactory(NetworkType.Types.TEST_NET, HttpSetUp.TestnetNode, HttpSetUp.Port)
-                .CreateMosaicReclamationTransaction(
-                    Address.CreateFromEncoded("TAKSZ42GO35ENLHYRUBKE6EMSM4UUQAKUACXB5A"),
+
+            var transfer = VerifiableTransaction.Create(
+             new MosaicReclamationTransaction(
+                  Address.CreateFromEncoded("TAKSZ42GO35ENLHYRUBKE6EMSM4UUQAKUACXB5A"),
                     sub,
-                    100000000,
-                    1000000);      
+                    100000000),
+             NetworkType.Types.TEST_NET,
+             new TransactionCost(1000000, new Deadline(118250895120)));
             
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 118250895120;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
 
@@ -401,19 +360,18 @@ namespace Unit_Tests.Model.Transactions.Verified
         {
             var keys = SecretKeyPair.CreateFromPrivateKey(HttpSetUp.TestSK);
 
-            var transfer = new TransactionFactory(NetworkType.Types.TEST_NET, HttpSetUp.TestnetNode, HttpSetUp.Port)
-                .CreateSecretLockTransaction(
-                    "72C0212E67A08BCE",
+            var transfer = VerifiableTransaction.Create(
+              new SecretLockTransaction(
+                   "72C0212E67A08BCE",
                     10,
                     1880,
                     "A6A7110A8D6A6FF5901235955DEA7EC0A0F5AFE717B14AAA5D6DF5869F7695CA",
                     HashType.Types.SHA3_512,
-                    "TBEAFD6ZBP2J7LTUUWYC2A2ZLXONTWU2ABVCIBA", 
-                    1000000
-                );
+                    "TBEAFD6ZBP2J7LTUUWYC2A2ZLXONTWU2ABVCIBA"),
+              NetworkType.Types.TEST_NET,
+              new TransactionCost(1000000, new Deadline(117986581510)));
 
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 117986581510;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
 
@@ -425,17 +383,16 @@ namespace Unit_Tests.Model.Transactions.Verified
         {
             var keys = SecretKeyPair.CreateFromPrivateKey(HttpSetUp.TestSK);
 
-            var transfer = new TransactionFactory(NetworkType.Types.TEST_NET, HttpSetUp.TestnetNode, HttpSetUp.Port)
-                .CreateSecretProofTransaction(
-                    "TBEAFD6ZBP2J7LTUUWYC2A2ZLXONTWU2ABVCIBA",
+            var transfer = VerifiableTransaction.Create(
+               new SecretProofTransaction(
+                   "TBEAFD6ZBP2J7LTUUWYC2A2ZLXONTWU2ABVCIBA",
                     "A6A7110A8D6A6FF5901235955DEA7EC0A0F5AFE717B14AAA5D6DF5869F7695CA",
                     HashType.Types.SHA3_512,
-                    "955DEA7EC0A0",
-                    1000000
-                );
+                    "955DEA7EC0A0"),
+               NetworkType.Types.TEST_NET,
+               new TransactionCost(1000000, new Deadline(117994138799)));
 
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 117994138799;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
 
@@ -447,16 +404,15 @@ namespace Unit_Tests.Model.Transactions.Verified
         {
             var keys = SecretKeyPair.CreateFromPrivateKey(HttpSetUp.TestSK);
 
-            var transfer = new TransactionFactory(NetworkType.Types.TEST_NET, HttpSetUp.TestnetNode, HttpSetUp.Port)
-                .CreateKeyLinkTransaction(
-                    TransactionTypes.Types.ACCOUNT_KEY_LINK,
-                    "F885063A6A798EE7BF34CEEE1E6FE17377E15E54590C90FE783F99690226C033",
-                    0x1,
-                    1000000
-                );
+            var transfer = VerifiableTransaction.Create(
+               new KeyLinkTransaction(
+                   TransactionTypes.Types.ACCOUNT_KEY_LINK,
+                   "F885063A6A798EE7BF34CEEE1E6FE17377E15E54590C90FE783F99690226C033",
+                   0x1),
+               NetworkType.Types.TEST_NET,
+               new TransactionCost(1000000, new Deadline(117996356712)));
 
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 117996356712;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
 
@@ -468,16 +424,15 @@ namespace Unit_Tests.Model.Transactions.Verified
         {
             var keys = SecretKeyPair.CreateFromPrivateKey(HttpSetUp.TestSK);
 
-            var transfer = new TransactionFactory(NetworkType.Types.TEST_NET, HttpSetUp.TestnetNode, HttpSetUp.Port)
-                .CreateKeyLinkTransaction(
+            var transfer = VerifiableTransaction.Create(
+                new KeyLinkTransaction(
                     TransactionTypes.Types.NODE_KEY_LINK,
                     "4F250755A54BB32675D5639D32A5B098A4B65FC86A232E0E8EEE1AB64E801091",
-                    0x1,
-                    1000000
-                );
+                    0x1),
+                NetworkType.Types.TEST_NET,
+                new TransactionCost(1000000, new Deadline(118001735974)));
            
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 118001735974;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
 
@@ -489,16 +444,15 @@ namespace Unit_Tests.Model.Transactions.Verified
         {
             var keys = SecretKeyPair.CreateFromPrivateKey(HttpSetUp.TestSK);
 
-            var transfer = new TransactionFactory(NetworkType.Types.TEST_NET, HttpSetUp.TestnetNode, HttpSetUp.Port)
-                .CreateKeyLinkTransaction(
+            var transfer = VerifiableTransaction.Create(
+                new KeyLinkTransaction(
                     TransactionTypes.Types.VRF_KEY_LINK,
                     "6A59D229673DC22D6EC7BF9173932D32B5567AAFAF1C23AFE6A427EEA275A368",
-                    0x1,
-                    1000000
-                );
+                    0x1),
+                NetworkType.Types.TEST_NET,
+                new TransactionCost(1000000, new Deadline(118001919791)));
 
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 118001919791;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
 
@@ -510,17 +464,16 @@ namespace Unit_Tests.Model.Transactions.Verified
         {
             var keys = SecretKeyPair.CreateFromPrivateKey(HttpSetUp.TestSK);
 
-            var transfer = new TransactionFactory(NetworkType.Types.TEST_NET, HttpSetUp.TestnetNode, HttpSetUp.Port)
-                .CreateVotingKeyLinkTransaction(
+            var transfer = VerifiableTransaction.Create(
+               new VotingKeyLinkTransaction(
                     4986,
                     5696,
-                    "542E24FBBE86278CD2C3AA2F43E39F5330DA2C1AC48ED74DD4E11C916A5B3BE1",
-                    0x1,
-                    1000000
-                );
+                   "542E24FBBE86278CD2C3AA2F43E39F5330DA2C1AC48ED74DD4E11C916A5B3BE1",
+                   0x1),
+               NetworkType.Types.TEST_NET,
+               new TransactionCost(1000000, new Deadline(118006993952)));
           
             transfer.SetSigner(keys.PublicKeyString);
-            transfer.Deadline = 118006993952;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
 

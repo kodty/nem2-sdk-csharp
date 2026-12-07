@@ -1,33 +1,34 @@
 ﻿using io.nem2.sdk.Infrastructure;
 using Org.BouncyCastle.Crypto.Digests;
+using io.nem2.sdk.Model.Articles.Distinct.Symbol;
+using io.nem2.sdk.Model.Articles;
 
 namespace io.nem2.sdk.Model.Transactions
 {
+    
+
     public abstract class VerifiableTransaction : Transaction
     {
-        public static SimpleTransaction Create(TransactionExtension transaction, NetworkType.Types networkType, ulong fee, Deadline deadline)
+        public static SimpleTransaction Create(TransactionExtension transaction, NetworkType.Types networkType, TransactionCost cost)
         {
-            return new SimpleTransaction(transaction, networkType, fee, deadline);
+            return new SimpleTransaction(transaction, networkType, cost);
         }
 
-        public static SimpleTransaction<T> Create<T>(T transaction, NetworkType.Types networkType, ulong fee, Deadline deadline) where T : TransactionExtension
+        public static SimpleTransaction<T> Create<T>(T transaction, NetworkType.Types networkType, TransactionCost cost) where T : TransactionExtension
         {
-            return new SimpleTransaction<T>(transaction, networkType, fee, deadline);
+            return new SimpleTransaction<T>(transaction, networkType, cost);
         }
 
-        public VerifiableTransaction(byte version, byte network, ushort type, ulong fee, Deadline deadline) : base(version, network, type)
+        public VerifiableTransaction(byte version, byte network, ushort type, TransactionCost cost) : base(version, network, type)
         {
             Size += 80;
-            Fee = fee;
-            Deadline = deadline.Ticks;
-            Signature = new byte[64];
+            Cost = cost;
+            Signature = Signature.Empty;
         }
 
-        public byte[] Signature { get; set; }
+        public Signature Signature { get; set; }
 
-        public ulong Fee { get; set; }
-
-        public ulong Deadline { get; set; }
+        public TransactionCost Cost { get; set; }
 
         public byte[] VerifiedPayload { get; set; }
 
@@ -41,7 +42,7 @@ namespace io.nem2.sdk.Model.Transactions
             {
                 Payload = Payload,
                 PayloadSigned = VerifiablePayload,
-                Signature = Signature.ToHex(),
+                Signature = Signature.Value.ToHex(),
                 Signer = Signer.ToHex(),
                 Hash = Hash,
                 IsAggregate = IsAggregate()
@@ -71,14 +72,14 @@ namespace io.nem2.sdk.Model.Transactions
 
                 serializer.SerializeProperty(Size);
                 serializer.SerializeProperty(new byte[4]);
-                serializer.SerializeProperty(Signature);
+                serializer.SerializeProperty(Signature.Value);
                 serializer.SerializeProperty(Signer);
                 serializer.SerializeProperty(new byte[4]);
                 serializer.SerializeProperty(Version);
                 serializer.SerializeProperty(Network);
                 serializer.SerializeProperty(Type);
-                serializer.SerializeProperty(Fee);
-                serializer.SerializeProperty(Deadline);
+                serializer.SerializeProperty(Cost.Fee);
+                serializer.SerializeProperty(Cost.Deadline);
 
                 Extend(serializer);
 

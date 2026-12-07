@@ -13,8 +13,4 @@
     <PackageReference Include="TweetNaclSharp.Fast" Version="1.1.0" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Model\Articles\Distinct\Symbol\" />
-  </ItemGroup>
-
 </Project>
