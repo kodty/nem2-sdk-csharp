@@ -4,7 +4,7 @@ namespace io.nem2.sdk.Model.Transactions
 {
     public class SubTransaction<T> : Transaction where T : ISerializableTransaction
     {
-        public SubTransaction(T extension, NetworkType.Types networkType) : base(extension)
+        public SubTransaction(T extension) : base(extension)
         {         
             TransactionExtension = extension;
         }

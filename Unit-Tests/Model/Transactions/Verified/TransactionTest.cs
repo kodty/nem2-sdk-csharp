@@ -1,6 +1,7 @@
 ﻿using Integration_Tests.HttpRequestTests;
 using io.nem2.sdk.Infrastructure;
 using io.nem2.sdk.Infrastructure.HttpClients;
+using io.nem2.sdk.Infrastructure.Responses;
 using io.nem2.sdk.Model;
 using io.nem2.sdk.Model.Accounts;
 using io.nem2.sdk.Model.Articles;
@@ -90,7 +91,7 @@ namespace Unit_Tests.Model.Transactions.Verified
                );
 
             transfer2.SetSigner(keys2.PublicKeyString);
-            Debug.WriteLine(transfer2.Prepare().Payload.ToHex());
+            
             // create payload
             var payload = new AggregatePayload([transfer], true);
 
@@ -130,18 +131,18 @@ namespace Unit_Tests.Model.Transactions.Verified
                 new TransferTransaction_V1(
                     address: Address.CreateFromEncoded("TDX7QVF6XXMJNDFFRIOYTV4N3GSVUGNTWVCIMZQ"),
                     messege: EmptyMessage.Create(),
-                    mosaic: Mosaic.CreateFromHexIdentifier("72C0212E67A08BCE", 1000000)
-                    ),
-                 NetworkType.Types.TEST_NET,
-                1000000,
-                Deadline.AddHours(1)
-                );
+                    mosaic: Mosaic.CreateFromHexIdentifier("72C0212E67A08BCE", 1000000))
+                   {
+                      Network = NetworkType.Types.TEST_NET.GetNetworkByte(),
+                      Fee = 1000000,
+                      Deadline = Deadline.AddHours(1).Ticks
+                   });
 
             transfer.SetSigner(keys.PublicKeyString);
             transfer.TransactionFields.Deadline = 117756998097;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
-
+            
             Assert.That(result.PayloadSigned.ToHex() == "0198544140420F0000000000D131DD6A1B00000098EFF854BEBDD8968CA58A1D89D78DD9A55A19B3B54486660000010000000000CE8BA0672E21C07240420F0000000000");
             Assert.That(result.Payload.ToHex(), Is.EqualTo("B000000000000000115504A388D963BF8B64400920CEBBC04597C0EC97E429C5B2660614440FD6A97E5A122FB7ADF2AC7DADA41CDEB23915E00BE23FE5F06B2B6896C4964E440600F8D6857FBE59B1E30C6EF73C208E3082AB0102352C8B67175E24B83D371DF3F7000000000198544140420F0000000000D131DD6A1B00000098EFF854BEBDD8968CA58A1D89D78DD9A55A19B3B54486660000010000000000CE8BA0672E21C07240420F0000000000"));
             Assert.IsTrue(NaclFast.SignDetachedVerify([.. HttpSetUp.genHash.FromHex(), .. result.PayloadSigned], result.Signature.FromHex(), keys.PublicKey));
@@ -166,11 +167,12 @@ namespace Unit_Tests.Model.Transactions.Verified
                  new TransferTransaction_V1(
                    Address.CreateFromEncoded(HttpSetUp.TestRecipient),
                    EmptyMessage.Create(),
-                   Mosaic.CreateFromHexIdentifier("72C0212E67A08BCE", 1000000)),
-                NetworkType.Types.TEST_NET,
-                1000000,
-                Deadline.AddHours(1)
-               );
+                   Mosaic.CreateFromHexIdentifier("72C0212E67A08BCE", 1000000))
+                 { 
+                    Network = NetworkType.Types.TEST_NET.GetNetworkByte(),
+                    Fee = 1000000,
+                    Deadline = Deadline.AddHours(1).Ticks 
+                 });
 
             transfer.SetSigner(keys.PublicKeyString);
             transfer.TransactionFields.Deadline = 118252829489;
@@ -184,10 +186,12 @@ namespace Unit_Tests.Model.Transactions.Verified
                     "72C0212E67A08BCE",
                     10000000,
                     2880,
-                    transferResult.Hash),
-                NetworkType.Types.TEST_NET,
-                1000000,
-                Deadline.AddHours(1));
+                    transferResult.Hash)
+                 {
+                    Network = NetworkType.Types.TEST_NET.GetNetworkByte(),
+                    Fee = 1000000,
+                    Deadline = Deadline.AddHours(1).Ticks
+                 });
 
             hashlock.SetSigner(keys.PublicKeyString);
             hashlock.TransactionFields.Deadline = 118252829538;
@@ -316,8 +320,7 @@ namespace Unit_Tests.Model.Transactions.Verified
             transfer.TransactionFields.Deadline = 118099685418;
 
             var result = keys.SignTransaction(transfer, HttpSetUp.genHash.FromHex()).Prepare();
-            Debug.WriteLine(result.Payload.ToHex());
-            Debug.WriteLine("9A000000000000000C0FE784CCB6AA273F2C7FB12C9256977391F35AA9C1FFCAB4D558306A1F84AA924A563EB296EDAE2CC475CF91DBBF24BF7DC36A062DA06F2E698F4743F4AB0CF8D6857FBE59B1E30C6EF73C208E3082AB0102352C8B67175E24B83D371DF3F70000000001984E41A0860100000000002A304A7F1B00000086E4FDE34B139F8FEC0566A626196BDC010861657465726E6165");
+            
             Assert.That(result.Payload.ToHex(), Is.EqualTo("9A000000000000000C0FE784CCB6AA273F2C7FB12C9256977391F35AA9C1FFCAB4D558306A1F84AA924A563EB296EDAE2CC475CF91DBBF24BF7DC36A062DA06F2E698F4743F4AB0CF8D6857FBE59B1E30C6EF73C208E3082AB0102352C8B67175E24B83D371DF3F70000000001984E41A0860100000000002A304A7F1B00000086E4FDE34B139F8FEC0566A626196BDC010861657465726E6165"));
         }
 

@@ -5,16 +5,18 @@ namespace io.nem2.sdk.Model.Transactions
 {
     public abstract class VerifiableTransaction : Transaction
     {
-        public static SimpleTransaction Create(TransactionFields transaction, NetworkType.Types networkType, ulong fee, Deadline deadline)
+        public static SimpleTransaction Create(TransactionFields transaction, NetworkType.Types networkType, ulong fee, Deadline deadline) 
         {
             return new SimpleTransaction(transaction, networkType, fee, deadline);
         }
 
         public static SimpleTransaction<T> Create<T>(T transaction, NetworkType.Types networkType, ulong fee, Deadline deadline) where T : TransactionFields
         {
-            transaction.Network = networkType.GetNetworkByte();
-            transaction.Fee = fee;
-            transaction.Deadline = deadline.Ticks;
+            return new SimpleTransaction<T>(transaction);
+        }
+
+        public static SimpleTransaction<T> Create<T>(T transaction) where T : TransactionFields
+        {
             return new SimpleTransaction<T>(transaction);
         }
 
@@ -55,5 +57,6 @@ namespace io.nem2.sdk.Model.Transactions
 
             return hash;
         }
+
     }
 }

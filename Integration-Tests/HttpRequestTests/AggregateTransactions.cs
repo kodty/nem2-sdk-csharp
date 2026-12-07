@@ -41,10 +41,9 @@ namespace Integration_Tests.HttpRequestTests
                     mosaicMeta.ScopedMetadataKey.FromHex().Reverse().ToArray().ToHex(),
                     Mosaic.CreateFromHexIdentifier(mosaicMeta.TargetMosaicId.FromHex().Reverse().ToArray().ToHex(), 0),         
                     mosaicMeta.ValueSizeDelta,
-                    mosaicMeta.ValueSize, 
-                    mosaicMeta.Value.FromHex()),
-                NetworkType.Types.TEST_NET
-                );
+                    mosaicMeta.ValueSize,
+                    mosaicMeta.Value.FromHex())
+                { Network = NetworkType.Types.TEST_NET.GetNetworkByte() });
 
             Assert.True(transaction.Deadline == 119511733869);
             Assert.True(transaction.MaxFee == 32800);

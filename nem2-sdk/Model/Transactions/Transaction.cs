@@ -28,7 +28,12 @@ namespace io.nem2.sdk.Model.Transactions
 
         public static SubTransaction<T> Create<T>(T transaction, NetworkType.Types networkType) where T : TransactionFields
         {
-            return new SubTransaction<T>(transaction, networkType);
+            return new SubTransaction<T>(transaction);
+        }
+
+        public static SubTransaction<T> Create<T>(T transaction) where T : TransactionFields
+        {
+            return new SubTransaction<T>(transaction);
         }
 
         public Transaction SetSigner(string signer)

@@ -61,10 +61,10 @@ namespace io.nem2.sdk.Model.Transactions
 
             SerializeTransactionExtension(serializer);
 
-            //if (excludes.Sum() == excludes.Length)
+            if (excludes.Sum() == excludes.Length)
+                return 44;
+            else 
                 return 108;
-            //else 
-            //    return 44;
         }
 
         internal abstract void SerializeTransactionExtension(DataSerializer serializer);
